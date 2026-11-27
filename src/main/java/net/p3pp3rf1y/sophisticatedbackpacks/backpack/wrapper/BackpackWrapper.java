@@ -367,8 +367,9 @@ public class BackpackWrapper implements IBackpackWrapper {
 	public void sort() {
 		Set<Integer> slotIndexesExcludedFromSort = new HashSet<>();
 		slotIndexesExcludedFromSort.addAll(getSettingsHandler().getTypeCategory(NoSortSettingsCategory.class).getNoSortSlots());
-		slotIndexesExcludedFromSort.addAll(getSettingsHandler().getTypeCategory(MemorySettingsCategory.class).getSlotIndexes());
-		InventorySorter.sortHandler(getInventoryHandler(), getComparator(), slotIndexesExcludedFromSort);
+		MemorySettingsCategory memorySettings = getSettingsHandler().getTypeCategory(MemorySettingsCategory.class);
+		InventorySorter.sortHandler(getInventoryHandler(), getComparator(), slotIndexesExcludedFromSort, memorySettings.getSlotIndexes(),
+				memorySettings::matchesFilter);
 	}
 
 	private Comparator<Map.Entry<ItemStackKey, Integer>> getComparator() {
@@ -457,7 +458,15 @@ public class BackpackWrapper implements IBackpackWrapper {
 			if (stack.isEmpty()) {
 				continue;
 			}
-			InventoryHelper.insertOrDropItem(player, stack, getInventoryHandler());
+			if (stack.is(ModItems.BACKPACK_UPGRADE_TAG)) {
+				getInventoryHandler(); // creates the contents (and the real upgrade handler) before upgrades are restored
+				ItemStack remaining = InventoryHelper.insertIntoInventory(stack, getUpgradeHandler(), false);
+				if (!remaining.isEmpty()) {
+					InventoryHelper.insertOrDropItem(player, remaining, getInventoryHandler());
+				}
+			} else {
+				InventoryHelper.insertOrDropItem(player, stack, getInventoryHandler());
+			}
 		}
 		backpack.remove(DataComponents.CONTAINER);
 	}

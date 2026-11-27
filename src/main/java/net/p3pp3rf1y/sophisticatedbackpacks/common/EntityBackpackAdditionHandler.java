@@ -276,17 +276,7 @@ public class EntityBackpackAdditionHandler {
 		if (mob.entityTags().remove(SPAWNED_WITH_JUKEBOX_UPGRADE)) {
 			List<ItemStack> inventoryItems = new ArrayList<>();
 			IBackpackWrapper backpackwrapper = BackpackWrapper.fromStack(backpack);
-			backpackwrapper.getUpgradeHandler().getTypeWrappers(JukeboxUpgradeItem.TYPE).forEach(wrapper -> {
-				InventoryHelper.iterate(wrapper.getDiscInventory(), (slot, stack) -> {
-					if (!stack.isEmpty()) {
-						try (Transaction ctx = Transaction.openOuter()) {
-							long extracted = wrapper.getDiscInventory().extractSlot(slot, ItemVariant.of(stack), stack.getCount(), ctx);
-							inventoryItems.add(stack.copyWithCount((int) extracted));
-							ctx.commit();
-						}
-					}
-				});
-			});
+			backpackwrapper.getUpgradeHandler().getTypeWrappers(JukeboxUpgradeItem.TYPE).forEach(wrapper -> wrapper.stop(mob));
 			InventoryHelper.iterate(backpackwrapper.getUpgradeHandler(), (slot, stack) -> {
 				if (!stack.isEmpty()) {
 					try (Transaction ctx = Transaction.openOuter()) {
@@ -332,7 +322,7 @@ public class EntityBackpackAdditionHandler {
 	}
 
 	private static void removeContentsUuid(ItemStack stack) {
-		BackpackWrapper.fromStack(stack).getContentsUuid().ifPresent(uuid -> BackpackStorage.get().removeBackpackContents(uuid));
+		BackpackWrapper.fromStack(stack).removeContentsUuid();
 	}
 
 	public static void onLivingUpdate(LivingEntity livingEntity) {
