@@ -45,11 +45,11 @@ public record BlockToolSwapPayload(BlockPos pos) implements CustomPacketPayload 
 		);
 
 		if (!anyUpgradeCanInteract.get()) {
-			player.sendSystemMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_swap_upgrade_present"));
+			player.sendOverlayMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_swap_upgrade_present"));
 			return;
 		}
 		if (!result.get()) {
-			player.sendSystemMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_found_for_block"));
+			player.sendOverlayMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_found_for_block"));
 		}
 	}
 }
