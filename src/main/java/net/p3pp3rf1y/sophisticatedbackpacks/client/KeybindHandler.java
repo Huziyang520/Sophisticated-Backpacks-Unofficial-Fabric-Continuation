@@ -152,6 +152,10 @@ public class KeybindHandler {
 
 	private static void handleKeyInputEvent(Minecraft minecraft) {
 		repairLegacyKeybinds(minecraft);
+		if (isTextFieldFocused(minecraft)) {
+			KEYBINDS.forEach(KeyMapping::consumeClick);
+			return;
+		}
 		if (BACKPACK_OPEN_KEYBIND.consumeClick()) {
 			sendBackpackOpenOrCloseMessage();
 		} else if (INVENTORY_INTERACTION_KEYBIND.consumeClick()) {
@@ -165,6 +169,12 @@ public class KeybindHandler {
 				}
 			}
 		}
+	}
+
+	private static boolean isTextFieldFocused(Minecraft minecraft) {
+		Screen screen = minecraft.gui.screen();
+		return screen != null && (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox
+				|| screen.getFocused() instanceof net.p3pp3rf1y.sophisticatedcore.client.gui.controls.TextBox);
 	}
 
 	public static boolean tryCallSort(Screen gui) {
