@@ -1,6 +1,6 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.mixin.common;
 
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.DryVegetationBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SeagrassBlock;
 import net.minecraft.world.level.block.TallGrassBlock;
@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.Mixin;
 /**
  * Marks shearable vegetation so the tool swapper treats shears as effective on it.
  * <p>
- * 26.3 merged {@code DeadBushBlock} into {@link BushBlock}, so the bush family is covered by that
- * base class instead of a dedicated dead bush type.
+ * 26.3 replaced {@code DeadBushBlock} with {@link DryVegetationBlock}; {@code BushBlock} is a
+ * different block and must not be marked shearable.
  */
-@Mixin({BushBlock.class, LeavesBlock.class, SeagrassBlock.class, TallGrassBlock.class, VineBlock.class, WebBlock.class})
+@Mixin({DryVegetationBlock.class, LeavesBlock.class, SeagrassBlock.class, TallGrassBlock.class, VineBlock.class, WebBlock.class})
 public class ShearableBlocksMixin implements SophisticatedShearable {
 }

@@ -26,9 +26,10 @@ public class BackpackScreen extends StorageScreenBase<BackpackContainer> {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		/*if (getFocused() != null) {
-			return super.keyPressed(keyCode, scanCode, modifiers);
-		}*/
+		if (getFocused() instanceof net.minecraft.client.gui.components.EditBox
+				|| getFocused() instanceof net.p3pp3rf1y.sophisticatedcore.client.gui.controls.TextBox) {
+			return super.keyPressed(event);
+		}
 		int keyCode = event.key();
 		if (keyCode == InputConstants.KEY_ESCAPE || KeybindHandler.BACKPACK_OPEN_KEYBIND.matches(event)) {
 			if (getMenu().isFirstLevelStorage() && (keyCode == InputConstants.KEY_ESCAPE || mouseNotOverBackpack())) {

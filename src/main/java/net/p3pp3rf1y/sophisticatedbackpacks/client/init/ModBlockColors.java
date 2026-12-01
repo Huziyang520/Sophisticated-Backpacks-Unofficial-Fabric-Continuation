@@ -1,13 +1,18 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client.init;
 
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModBlocks;
 import net.p3pp3rf1y.sophisticatedcore.util.WorldHelper;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -17,26 +22,49 @@ import java.util.function.Supplier;
  * appended in tint index order rather than returned per lookup.
  */
 public class ModBlockColors {
+	private static final BlockTintSource MAIN_COLOR_TINT = new BlockTintSource() {
+		@Override
+		public int color(BlockState state) {
+			return BackpackWrapper.DEFAULT_MAIN_COLOR;
+		}
+
+		@Override
+		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			return WorldHelper.getBlockEntity(level, pos, BackpackBlockEntity.class)
+					.map(backpack -> backpack.getBackpackWrapper().getMainColor())
+					.orElse(BackpackWrapper.DEFAULT_MAIN_COLOR);
+		}
+
+		@Override
+		public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			return colorInWorld(state, level, pos);
+		}
+	};
+
+	private static final BlockTintSource ACCENT_COLOR_TINT = new BlockTintSource() {
+		@Override
+		public int color(BlockState state) {
+			return BackpackWrapper.DEFAULT_ACCENT_COLOR;
+		}
+
+		@Override
+		public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			return WorldHelper.getBlockEntity(level, pos, BackpackBlockEntity.class)
+					.map(backpack -> backpack.getBackpackWrapper().getAccentColor())
+					.orElse(BackpackWrapper.DEFAULT_ACCENT_COLOR);
+		}
+
+		@Override
+		public int colorAsTerrainParticle(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+			return colorInWorld(state, level, pos);
+		}
+	};
+
 	private ModBlockColors() {
 	}
 
 	public static void registerBlockColorHandlers() {
-		BlockColorRegistry.register((state, blockDisplayReader, pos, tints) -> {
-			if (pos == null) {
-				addDefaults(tints);
-				return;
-			}
-			WorldHelper.getBlockEntity(blockDisplayReader, pos, BackpackBlockEntity.class).ifPresentOrElse(
-					backpack -> {
-						tints.add(backpack.getBackpackWrapper().getMainColor());
-						tints.add(backpack.getBackpackWrapper().getAccentColor());
-					},
-					() -> addDefaults(tints));
-		}, ModBlocks.BACKPACKS.stream().map(Supplier::get).toArray(Block[]::new));
-	}
-
-	private static void addDefaults(it.unimi.dsi.fastutil.ints.IntList tints) {
-		tints.add(BackpackWrapper.DEFAULT_MAIN_COLOR);
-		tints.add(BackpackWrapper.DEFAULT_ACCENT_COLOR);
+		Block[] blocks = ModBlocks.BACKPACKS.stream().map(Supplier::get).toArray(Block[]::new);
+		BlockColorRegistry.register(List.of(MAIN_COLOR_TINT, ACCENT_COLOR_TINT), blocks);
 	}
 }

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
@@ -36,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import net.p3pp3rf1y.sophisticatedbackpacks.Config;
 import net.p3pp3rf1y.sophisticatedbackpacks.api.IAttackEntityResponseUpgrade;
 import net.p3pp3rf1y.sophisticatedbackpacks.api.IBlockClickResponseUpgrade;
+import net.p3pp3rf1y.sophisticatedbackpacks.api.IBlockPickResponseUpgrade;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity;
@@ -65,6 +67,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -86,6 +89,7 @@ public class CommonEventHandler {
 		EntityTrackingEvents.STOP_TRACKING.register(this::onEntityLeaveWorld);
 		AttackBlockCallback.EVENT.register(this::onBlockClick);
 		AttackEntityCallback.EVENT.register(this::onAttackEntity);
+		PlayerPickItemEvents.BLOCK.register(this::onPickItemFromBlock);
 		LivingEntityEvents.TICK.register(EntityBackpackAdditionHandler::onLivingUpdate);
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(this::onPlayerChangedDimension);
 		ServerPlayerEvents.AFTER_RESPAWN.register(this::onPlayerRespawn);
@@ -277,6 +281,29 @@ public class CommonEventHandler {
 		return InteractionResult.PASS;
 	}
 
+	@Nullable
+	private ItemStack onPickItemFromBlock(ServerPlayer player, BlockPos pos, BlockState state, boolean includeData) {
+		if (player.isCreative()) {
+			return null;
+		}
+		ItemStack result = state.getBlock().asItem().getDefaultInstance();
+		if (result.isEmpty() || player.getInventory().findSlotMatchingItem(result) > -1) {
+			return null;
+		}
+		AtomicBoolean picked = new AtomicBoolean(false);
+		PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventoryHandlerName, identifier, slot) -> {
+			IBackpackWrapper wrapper = BackpackWrapper.fromStack(backpack);
+			for (IBlockPickResponseUpgrade upgrade : wrapper.getUpgradeHandler().getWrappersThatImplement(IBlockPickResponseUpgrade.class)) {
+				if (upgrade.pickBlock(player, result)) {
+					picked.set(true);
+					return true;
+				}
+			}
+			return false;
+		});
+		return picked.get() ? ItemStack.EMPTY : null;
+	}
+
 	private boolean handleBreakBackpackWithInfinityUpgrade(Level world, Player player, BlockPos pos, BlockState state, @org.jetbrains.annotations.Nullable BlockEntity blockEntity) {
 		if (!(state.getBlock() instanceof BackpackBlock)) {
 			return true;
@@ -284,9 +311,9 @@ public class CommonEventHandler {
 
 		if (WorldHelper.getBlockEntity(world, pos, BackpackBlockEntity.class)
 				.map(backpackBlockEntity -> backpackBlockEntity.getStorageWrapper().getUpgradeHandler().getTypeWrappers(InfinityUpgradeItem.TYPE)
-						.stream().anyMatch(w -> !player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
+						.stream().anyMatch(w -> w.getPermissionLevel() > 0 && !player.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)))
 				.orElse(false)) {
-			player.sendSystemMessage(SBPTranslationHelper.INSTANCE.translStatusMessage("infinity_upgrade_only_admin_break").withStyle(ChatFormatting.RED));
+			player.sendOverlayMessage(SBPTranslationHelper.INSTANCE.translStatusMessage("infinity_upgrade_only_admin_break").withStyle(ChatFormatting.RED));
 			return false;
 		}
 

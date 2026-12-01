@@ -55,11 +55,11 @@ public record EntityToolSwapPayload(int entityId) implements CustomPacketPayload
 		);
 
 		if (!anyUpgradeCanInteract.get()) {
-			player.sendSystemMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_swap_upgrade_present"));
+			player.sendOverlayMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_swap_upgrade_present"));
 			return;
 		}
 		if (!result.get()) {
-			player.sendSystemMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_found_for_entity"));
+			player.sendOverlayMessage(Component.translatable("gui.sophisticatedbackpacks.status.no_tool_found_for_entity"));
 		}
 	}
 }

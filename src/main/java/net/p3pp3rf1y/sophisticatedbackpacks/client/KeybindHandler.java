@@ -102,12 +102,17 @@ public class KeybindHandler {
 			return;
 		}
 		legacyKeybindsRepaired = true;
-		if (KEYBINDS.stream().noneMatch(KeybindHandler::isKeyOutOfRange)) {
-			return;
+		boolean changed = false;
+		for (KeyMapping keybind : KEYBINDS) {
+			if (isKeyOutOfRange(keybind)) {
+				keybind.setKey(keybind.getDefaultKey());
+				changed = true;
+			}
 		}
-		KEYBINDS.forEach(keybind -> keybind.setKey(keybind.getDefaultKey()));
-		KeyMapping.resetMapping();
-		minecraft.options.save();
+		if (changed) {
+			KeyMapping.resetMapping();
+			minecraft.options.save();
+		}
 	}
 
 	private static boolean isKeyOutOfRange(KeyMapping keybind) {
@@ -124,6 +129,10 @@ public class KeybindHandler {
 	}
 
 	public static boolean handleGuiKeyPress(Screen screen, KeyEvent event) {
+		if (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox
+				|| screen.getFocused() instanceof net.p3pp3rf1y.sophisticatedcore.client.gui.controls.TextBox) {
+			return true;
+		}
 		if (SORT_KEYBIND.matches(event) && tryCallSort(screen)) {
 			return false;
 		} else if (BACKPACK_OPEN_KEYBIND.matches(event) && sendBackpackOpenOrCloseMessage()) {
@@ -180,7 +189,7 @@ public class KeybindHandler {
 			return;
 		}
 		if (player.getMainHandItem().getItem() instanceof BackpackItem) {
-			player.sendSystemMessage(Component.translatable("gui.sophisticatedbackpacks.status.unable_to_swap_tool_for_backpack"));
+			player.sendOverlayMessage(Component.translatable("gui.sophisticatedbackpacks.status.unable_to_swap_tool_for_backpack"));
 			return;
 		}
 		HitResult rayTrace = mc.hitResult;
