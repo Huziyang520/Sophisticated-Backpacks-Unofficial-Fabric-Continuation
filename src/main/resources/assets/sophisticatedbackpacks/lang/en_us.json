@@ -474,5 +474,12 @@
   "sophisticatedbackpacks.configuration.upgradesUseInventoriesOfBackpacksInBackpack": "Upgrades Use Inventories Of Backpacks In Backpack",
   "sophisticatedbackpacks.configuration.voidAnythingEnabled": "Void Anything Enabled",
   "sophisticatedbackpacks.configuration.voidUpgrade": "Void Upgrade",
-  "sophisticatedbackpacks.configuration.xpPumpUpgrade": "Xp Pump Upgrade"
+  "sophisticatedbackpacks.configuration.xpPumpUpgrade": "Xp Pump Upgrade",
+  "sophisticatedbackpacks.configuration.disallowedItems.tooltip": "Format: item_id; example: minecraft:shulker_box",
+  "sophisticatedbackpacks.configuration.noInteractionBlocks.tooltip": "Format: block_id; example: minecraft:shulker_box",
+  "sophisticatedbackpacks.configuration.noConnectionBlocks.tooltip": "Format: block_id; example: refinedstorage:external_storage",
+  "sophisticatedbackpacks.configuration.entityLootTableList.tooltip": "Format: entity_id|loot_table_id; example: minecraft:zombie|minecraft:chests/simple_dungeon",
+  "sophisticatedbackpacks.configuration.discBlockList.tooltip": "Format: item_id; example: botania:record_gaia_1",
+  "sophisticatedbackpacks.configuration.maxUpgradesPerStorage.tooltip": "Format: upgrade_or_group|max; example: stack_upgrades|2",
+  "sophisticatedbackpacks.configuration.nonStackableItems.tooltip": "Format: item_id; example: minecraft:shulker_box"
 }
