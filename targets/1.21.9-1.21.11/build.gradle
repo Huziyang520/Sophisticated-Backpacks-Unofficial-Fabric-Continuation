@@ -43,6 +43,7 @@ def overlaidJava = [
         'java/net/p3pp3rf1y/sophisticatedbackpacks/Config.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlock.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackStorage.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/compat/CompatModIds.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/KeybindHandler.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/gui/BackpackScreen.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/gui/BackpackSettingsScreen.java',
@@ -124,7 +125,8 @@ def patchShared = tasks.register('patchShared') {
                 'this.minecraft.gui.overlay()'                             : 'this.minecraft.getOverlay()',
                 'this.minecraft.gui.screen()'                              : 'this.minecraft.screen',
                 '.sendSystemMessage('                                      : '.sophisticatedCore_sendMessage(',
-                '.sendOverlayMessage('                                     : '.sophisticatedCore_sendOverlayMessage('
+                '.sendOverlayMessage('                                     : '.sophisticatedCore_sendOverlayMessage(',
+                '"trinkets_updated": "*"'                                  : '"trinkets": "*"'
         ]
         fileTree(sharedDir.get().asFile).matching {
             include '**/*.java', '**/*.json', '**/*.accesswidener'
@@ -199,6 +201,8 @@ dependencies {
     compileOnly("me.shedaniel.cloth:basic-math:0.6.1")
     modCompileOnly(files('libs/modmenu.jar'))
     modCompileOnly(files('libs/trinkets.jar'))
+    modCompileOnly(files('libs/cardinal-components-base.jar'))
+    modCompileOnly(files('libs/cardinal-components-entity.jar'))
 }
 
 tasks.withType(JavaCompile).configureEach {
