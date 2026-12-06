@@ -1,0 +1,24 @@
+accessWidener v2 named
+
+accessible field net/minecraft/world/entity/item/ItemEntity pickupDelay I
+
+accessible field net/minecraft/world/entity/player/Inventory items Lnet/minecraft/core/NonNullList;
+
+accessible field net/minecraft/client/gui/screens/inventory/SmithingScreen EMPTY_SLOT_SMITHING_TEMPLATES Ljava/util/List;
+accessible field net/minecraft/client/gui/screens/inventory/SmithingScreen ERROR_TOOLTIP Lnet/minecraft/network/chat/Component;
+accessible field net/minecraft/client/gui/screens/inventory/SmithingScreen MISSING_TEMPLATE_TOOLTIP Lnet/minecraft/network/chat/Component;
+
+extendable method net/minecraft/world/inventory/ItemCombinerMenu createContainer (I)Lnet/minecraft/world/SimpleContainer;
+extendable method net/minecraft/world/inventory/ItemCombinerMenu createInputSlots (Lnet/minecraft/world/inventory/ItemCombinerMenuSlotDefinition;)V
+extendable method net/minecraft/world/inventory/ItemCombinerMenu createResultSlot (Lnet/minecraft/world/inventory/ItemCombinerMenuSlotDefinition;)V
+
+
+
+
+
+accessible field net/minecraft/world/level/storage/loot/LootTable pools Ljava/util/List;
+
+
+# 26.3: item tints are set on the render state's per-layer color lists
+accessible field net/minecraft/client/renderer/item/ItemStackRenderState layers [Lnet/minecraft/client/renderer/item/ItemStackRenderState$LayerRenderState;
+accessible field net/minecraft/client/renderer/item/ItemStackRenderState activeLayerCount I
