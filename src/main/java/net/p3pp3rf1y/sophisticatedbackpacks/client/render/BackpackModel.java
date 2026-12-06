@@ -52,9 +52,14 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 	private static final RenderType TANK_GLASS_RENDER_TYPE = RenderTypes.entityCutout(TANK_GLASS_TEXTURE);
 	private static final RenderType BATTERY_RENDER_TYPE = RenderTypes.entityTranslucent(BACKPACK_ENTITY_TEXTURE);
 	private static final RenderType FLUID_RENDER_TYPE = RenderTypes.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
-	public static final float CHILD_Y_OFFSET = 0.3F;
-	public static final float CHILD_Z_OFFSET = 0.1F;
-	public static final float CHILD_SCALE = 0.55F;
+	/**
+	 * Target vertical anchor (in blocks, pivot-independent) the backpack bottom is aligned to for babies.
+	 * 26.3 bakes babies as a dedicated small mesh whose body pivot sits at the torso centre, so the
+	 * offset has to be derived from the real pivot rather than a fixed value.
+	 */
+	public static final float CHILD_Y_ANCHOR = 0.49375F;
+	public static final float CHILD_Z_OFFSET = 0.15F;
+	public static final float CHILD_SCALE = 0.5F;
 
 	private static final String CLOTH_PART = "cloth";
 	private static final String RIGHT_POUCHES_BORDER_PART = "rightPouchesBorder";
@@ -459,7 +464,9 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 
 	@Override
 	public <M extends EntityModel<?>> void translateRotateAndScale(M parentModel, LivingEntityRenderState livingEntity, PoseStack poseStack, boolean wearsArmor) {
+		float bodyPivotY = 0.0F;
 		if (parentModel instanceof HumanoidModel<?> humanoidModel) {
+			bodyPivotY = humanoidModel.body.y / 16.0F;
 			humanoidModel.body.translateAndRotate(poseStack);
 		}
 
@@ -468,8 +475,11 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 		float yOffset = -0.75f;
 
 		if (livingEntity.isBaby) {
+			// 26.3 renders babies with a dedicated small mesh whose body pivot is at the torso centre,
+			// not at the head-side origin the adult mesh uses. Compensate for the real pivot so the
+			// backpack keeps the adult-mesh placement (bottom on the torso), then shrink to baby size.
 			zOffset += CHILD_Z_OFFSET;
-			yOffset = CHILD_Y_OFFSET;
+			yOffset = CHILD_Y_ANCHOR - bodyPivotY;
 		}
 
 		poseStack.translate(0, yOffset, zOffset);
