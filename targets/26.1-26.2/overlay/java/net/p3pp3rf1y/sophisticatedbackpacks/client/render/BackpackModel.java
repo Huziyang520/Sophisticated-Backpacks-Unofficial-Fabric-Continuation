@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client.render;
 
+import net.p3pp3rf1y.sophisticatedbackpacks.compat.EntityCompat;
+
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -42,7 +44,7 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 
 	static {
 		entityTranslations = new HashMap<>();
-		entityTranslations.put(EntityType.ENDERMAN, new Vec3(0, -0.8, 0));
+		entityTranslations.put(EntityCompat.entity("ENDERMAN"), new Vec3(0, -0.8, 0));
 	}
 
 	private static final Identifier BACKPACK_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/backpack.png");

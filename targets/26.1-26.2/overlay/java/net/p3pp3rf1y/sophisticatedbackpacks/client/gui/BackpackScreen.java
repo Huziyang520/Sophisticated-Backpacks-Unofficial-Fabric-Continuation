@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client.gui;
 
+import net.p3pp3rf1y.sophisticatedbackpacks.compat.McCompat;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -35,7 +37,7 @@ public class BackpackScreen extends StorageScreenBase<BackpackContainer> {
 			if (getMenu().isFirstLevelStorage() && (keyCode == InputConstants.KEY_ESCAPE || mouseNotOverBackpack())) {
 				if (getMenu().getBackpackContext().wasOpenFromInventory()) {
 					this.minecraft.player.closeContainer();
-					this.minecraft.setScreen(new InventoryScreen(this.minecraft.player));
+					McCompat.setScreen(this.minecraft, new InventoryScreen(this.minecraft.player));
 				} else {
 					onClose();
 				}

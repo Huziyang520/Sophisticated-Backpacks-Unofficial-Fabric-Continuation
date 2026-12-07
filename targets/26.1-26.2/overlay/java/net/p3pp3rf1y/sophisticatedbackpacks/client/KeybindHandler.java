@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client;
 
+import net.p3pp3rf1y.sophisticatedbackpacks.compat.McCompat;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -172,7 +174,7 @@ public class KeybindHandler {
 	}
 
 	private static boolean isTextFieldFocused(Minecraft minecraft) {
-		Screen screen = minecraft.screen;
+		Screen screen = McCompat.screen(minecraft);
 		return screen != null && (screen.getFocused() instanceof net.minecraft.client.gui.components.EditBox
 				|| screen.getFocused() instanceof net.p3pp3rf1y.sophisticatedcore.client.gui.controls.TextBox);
 	}
@@ -231,12 +233,12 @@ public class KeybindHandler {
 
 	public static boolean sendBackpackOpenOrCloseMessage() {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.screen == null) {
+		if (McCompat.screen(minecraft) == null) {
 			PacketDistributor.sendToServer(new BackpackOpenPayload());
 			return false;
 		}
 
-		Screen screen = minecraft.screen;
+		Screen screen = McCompat.screen(minecraft);
 		if (screen instanceof AbstractContainerScreen<?> containerScreen) {
 			Slot slot = containerScreen.sophisticatedCore_getSlotUnderMouse();
 

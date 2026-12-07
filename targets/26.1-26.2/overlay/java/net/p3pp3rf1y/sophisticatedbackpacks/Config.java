@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks;
 
+import net.p3pp3rf1y.sophisticatedbackpacks.compat.EntityCompat;
+
 import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -291,23 +293,23 @@ public class Config {
 
 			private Map<EntityType<?>, ResourceKey<LootTable>> getDefaultEntityLootMapping() {
 				Map<EntityType<?>, ResourceKey<LootTable>> mapping = new LinkedHashMap<>();
-				mapping.put(EntityType.CREEPER, BuiltInLootTables.DESERT_PYRAMID);
-				mapping.put(EntityType.DROWNED, BuiltInLootTables.SHIPWRECK_TREASURE);
-				mapping.put(EntityType.ENDERMAN, BuiltInLootTables.END_CITY_TREASURE);
-				mapping.put(EntityType.EVOKER, BuiltInLootTables.WOODLAND_MANSION);
-				mapping.put(EntityType.HUSK, BuiltInLootTables.DESERT_PYRAMID);
-				mapping.put(EntityType.PIGLIN, BuiltInLootTables.BASTION_BRIDGE);
-				mapping.put(EntityType.PIGLIN_BRUTE, BuiltInLootTables.BASTION_TREASURE);
-				mapping.put(EntityType.PILLAGER, BuiltInLootTables.PILLAGER_OUTPOST);
-				mapping.put(EntityType.SKELETON, BuiltInLootTables.SIMPLE_DUNGEON);
-				mapping.put(EntityType.STRAY, BuiltInLootTables.IGLOO_CHEST);
-				mapping.put(EntityType.VEX, BuiltInLootTables.WOODLAND_MANSION);
-				mapping.put(EntityType.VINDICATOR, BuiltInLootTables.WOODLAND_MANSION);
-				mapping.put(EntityType.WITCH, BuiltInLootTables.BURIED_TREASURE);
-				mapping.put(EntityType.WITHER_SKELETON, BuiltInLootTables.NETHER_BRIDGE);
-				mapping.put(EntityType.ZOMBIE, BuiltInLootTables.SIMPLE_DUNGEON);
-				mapping.put(EntityType.ZOMBIE_VILLAGER, BuiltInLootTables.VILLAGE_ARMORER);
-				mapping.put(EntityType.ZOMBIFIED_PIGLIN, BuiltInLootTables.BASTION_OTHER);
+				mapping.put(EntityCompat.entity("CREEPER"), BuiltInLootTables.DESERT_PYRAMID);
+				mapping.put(EntityCompat.entity("DROWNED"), BuiltInLootTables.SHIPWRECK_TREASURE);
+				mapping.put(EntityCompat.entity("ENDERMAN"), BuiltInLootTables.END_CITY_TREASURE);
+				mapping.put(EntityCompat.entity("EVOKER"), BuiltInLootTables.WOODLAND_MANSION);
+				mapping.put(EntityCompat.entity("HUSK"), BuiltInLootTables.DESERT_PYRAMID);
+				mapping.put(EntityCompat.entity("PIGLIN"), BuiltInLootTables.BASTION_BRIDGE);
+				mapping.put(EntityCompat.entity("PIGLIN_BRUTE"), BuiltInLootTables.BASTION_TREASURE);
+				mapping.put(EntityCompat.entity("PILLAGER"), BuiltInLootTables.PILLAGER_OUTPOST);
+				mapping.put(EntityCompat.entity("SKELETON"), BuiltInLootTables.SIMPLE_DUNGEON);
+				mapping.put(EntityCompat.entity("STRAY"), BuiltInLootTables.IGLOO_CHEST);
+				mapping.put(EntityCompat.entity("VEX"), BuiltInLootTables.WOODLAND_MANSION);
+				mapping.put(EntityCompat.entity("VINDICATOR"), BuiltInLootTables.WOODLAND_MANSION);
+				mapping.put(EntityCompat.entity("WITCH"), BuiltInLootTables.BURIED_TREASURE);
+				mapping.put(EntityCompat.entity("WITHER_SKELETON"), BuiltInLootTables.NETHER_BRIDGE);
+				mapping.put(EntityCompat.entity("ZOMBIE"), BuiltInLootTables.SIMPLE_DUNGEON);
+				mapping.put(EntityCompat.entity("ZOMBIE_VILLAGER"), BuiltInLootTables.VILLAGE_ARMORER);
+				mapping.put(EntityCompat.entity("ZOMBIFIED_PIGLIN"), BuiltInLootTables.BASTION_OTHER);
 				return mapping;
 			}
 		}
