@@ -17,13 +17,13 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
@@ -432,9 +432,8 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 		}
 
 		ModelPart fluidBox = getFluidBar(still, (int) (fill * 10), left);
-		// A null tint source means no tint; -1 keeps the fluid visible without a block state.
-		int color = fluidModel == null || fluidModel.tintSource() == null
-				? -1 : fluidModel.tintSource().color(Blocks.AIR.defaultBlockState());
+		// Water's sprite is greyscale and only looks like water once tinted; fluids without a handler keep -1.
+		int color = FluidVariantRendering.getColor(fluidStack.getVariant()) | 0xFF000000;
 		ColoredModelRenderer.submitColoredModelPart(collector, fluidBox, matrixStack, FLUID_RENDER_TYPE, packedLight, color);
 	}
 
