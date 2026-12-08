@@ -37,7 +37,9 @@ public class SmithingBackpackUpgradeRecipe implements SmithingRecipe, IWrapperRe
 	public ItemStack assemble(SmithingRecipeInput inv, HolderLookup.Provider registries) {
 		ItemStack upgradedBackpack = compose.assemble(inv, registries).copy();
 		if (SophisticatedCore.isLogicalServerThread()) {
-			getBackpack(inv).map(ItemStack::getComponents).ifPresent(upgradedBackpack::applyComponents);
+			// Only the base's own changes may carry over; its full component map would restore the base's
+			// item model and default components, turning the result back into the item it was upgraded from.
+			getBackpack(inv).map(ItemStack::getComponentsPatch).ifPresent(upgradedBackpack::applyComponents);
 			IBackpackWrapper wrapper = BackpackWrapper.fromStack(upgradedBackpack);
 			BackpackItem backpackItem = ((BackpackItem) upgradedBackpack.getItem());
 			wrapper.setSlotNumbers(backpackItem.getNumberOfSlots(), backpackItem.getNumberOfUpgradeSlots());

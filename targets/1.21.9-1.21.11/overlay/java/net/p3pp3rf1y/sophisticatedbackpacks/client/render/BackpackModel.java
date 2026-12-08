@@ -47,7 +47,7 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 	private static final Identifier BACKPACK_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/backpack.png");
 	private static final Identifier TANK_GLASS_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/tank_glass.png");
 	private static final RenderType BACKPACK_RENDER_TYPE = RenderTypes.entityCutout(BACKPACK_ENTITY_TEXTURE);
-	private static final RenderType TANK_GLASS_RENDER_TYPE = RenderTypes.entityCutout(TANK_GLASS_TEXTURE);
+	private static final RenderType TANK_GLASS_RENDER_TYPE = RenderTypes.entityTranslucent(TANK_GLASS_TEXTURE);
 	private static final RenderType BATTERY_RENDER_TYPE = RenderTypes.entityTranslucent(BACKPACK_ENTITY_TEXTURE);
 	private static final RenderType FLUID_RENDER_TYPE = RenderTypes.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
 	/**
@@ -426,24 +426,25 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 		ModelPart fluidBox = getFluidBar(still, (int) (fill * 10), left);
 		// Water's sprite is greyscale and only looks like water once tinted; fluids without a handler keep -1.
 		int color = FluidVariantRendering.getColor(fluidStack.getVariant()) | 0xFF000000;
-		ColoredModelRenderer.submitSpriteModelPart(collector, fluidBox, matrixStack, FLUID_RENDER_TYPE, packedLight, color, still);
+		ColoredModelRenderer.submitColoredModelPart(collector, fluidBox, matrixStack, FLUID_RENDER_TYPE, packedLight, color);
 	}
 
 	private ModelPart getFluidBar(TextureAtlasSprite still, int fill, boolean left) {
-		// Baked against the sprite's own size, so the UVs are sprite-local and the sprite's consumer maps them.
-		int spriteWidth = Math.max(1, still.contents().width());
-		int spriteHeight = Math.max(1, still.contents().height());
-		FluidBarCacheKey key = new FluidBarCacheKey(spriteWidth, spriteHeight, fill);
+		int atlasWidth = (int) (still.contents().width() / (still.getU1() - still.getU0()));
+		int atlasHeight = (int) (still.contents().height() / (still.getV1() - still.getV0()));
+		int u = (int) (still.getU0() * atlasWidth);
+		int v = (int) (still.getV0() * atlasHeight);
+		FluidBarCacheKey key = new FluidBarCacheKey(u, v, fill);
 
 		Map<FluidBarCacheKey, ModelPart> fluidLevels = left ? fluidLevelsLeft : fluidLevelsRight;
 		return fluidLevels.computeIfAbsent(key, k -> {
 			MeshDefinition meshdefinition = new MeshDefinition();
 			PartDefinition partDefinition = meshdefinition.getRoot();
 			partDefinition.addOrReplaceChild("fluid_fill", CubeListBuilder.create()
-							.texOffs(0, 0)
+							.texOffs(u, v)
 							.addBox(left ? -14.5F : 11F, 13.5F - fill, -2F, 3.5F, fill, 4F, !left)
 					, PartPose.offset(0.0F, 24.0F, 0.0F));
-			ModelPart root = partDefinition.bake(spriteWidth, spriteHeight);
+			ModelPart root = partDefinition.bake(atlasWidth, atlasHeight);
 			return root.getChild("fluid_fill");
 		});
 	}
@@ -485,18 +486,18 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 		}
 	}
 
-	private record FluidBarCacheKey(int spriteWidth, int spriteHeight, int fill) {
+	private record FluidBarCacheKey(int u, int v, int fill) {
 		@Override
 		public boolean equals(Object o) {
 			if (this == o) {return true;}
 			if (o == null || getClass() != o.getClass()) {return false;}
 			FluidBarCacheKey that = (FluidBarCacheKey) o;
-			return spriteWidth == that.spriteWidth && spriteHeight == that.spriteHeight && fill == that.fill;
+			return u == that.u && v == that.v && fill == that.fill;
 		}
 
 		@Override
 		public int hashCode() {
-			return Objects.hash(spriteWidth, spriteHeight, fill);
+			return Objects.hash(u, v, fill);
 		}
 	}
 
