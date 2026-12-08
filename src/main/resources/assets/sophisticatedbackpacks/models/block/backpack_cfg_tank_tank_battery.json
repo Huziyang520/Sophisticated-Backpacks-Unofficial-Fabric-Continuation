@@ -1510,36 +1510,6 @@
           ],
           "texture": "#cloth",
           "tintindex": 0
-        },
-        "east": {
-          "uv": [
-            12,
-            3,
-            13,
-            5
-          ],
-          "texture": "#cloth",
-          "tintindex": 0
-        },
-        "west": {
-          "uv": [
-            13,
-            3,
-            14,
-            5
-          ],
-          "texture": "#cloth",
-          "tintindex": 0
-        },
-        "up": {
-          "uv": [
-            12,
-            2,
-            16,
-            3
-          ],
-          "texture": "#cloth",
-          "tintindex": 0
         }
       }
     },
@@ -1570,26 +1540,6 @@
             0,
             6.5,
             4,
-            7
-          ],
-          "texture": "#border",
-          "tintindex": 1
-        },
-        "east": {
-          "uv": [
-            4,
-            6,
-            5,
-            6.5
-          ],
-          "texture": "#border",
-          "tintindex": 1
-        },
-        "west": {
-          "uv": [
-            4,
-            6.5,
-            5,
             7
           ],
           "texture": "#border",
@@ -1627,37 +1577,6 @@
             5.5
           ],
           "texture": "#cloth",
-          "tintindex": 0
-        },
-        "east": {
-          "uv": [
-            14,
-            3,
-            15,
-            3.5
-          ],
-          "texture": "#cloth",
-          "tintindex": 0
-        },
-        "west": {
-          "uv": [
-            15,
-            3,
-            16,
-            3.5
-          ],
-          "texture": "#cloth",
-          "tintindex": 0
-        },
-        "down": {
-          "uv": [
-            12,
-            5.5,
-            16,
-            6.5
-          ],
-          "texture": "#cloth",
-          "cullface": "down",
           "tintindex": 0
         }
       }
@@ -1819,24 +1738,6 @@
             0.5,
             10,
             1
-          ],
-          "texture": "#clips"
-        },
-        "east": {
-          "uv": [
-            6,
-            1.5,
-            7,
-            2
-          ],
-          "texture": "#clips"
-        },
-        "west": {
-          "uv": [
-            6,
-            1.5,
-            7,
-            2
           ],
           "texture": "#clips"
         }
@@ -4118,12 +4019,12 @@
     {
       "name": "top-middle-strap",
       "from": [
-        4.5,
+        4.75,
         4.25,
         1.75
       ],
       "to": [
-        11.5,
+        11.25,
         5.25,
         2.75
       ],
@@ -4359,12 +4260,12 @@
     {
       "name": "bottom-middle-strap",
       "from": [
-        4.5,
+        4.75,
         0.25,
         1.75
       ],
       "to": [
-        11.5,
+        11.25,
         1.25,
         2.75
       ],
