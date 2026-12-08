@@ -131,7 +131,9 @@ def patchShared = tasks.register('patchShared') {
                 'this.minecraft.gui.screen()'                              : 'this.minecraft.screen',
                 '.sendSystemMessage('                                      : '.sophisticatedCore_sendMessage(',
                 '.sendOverlayMessage('                                     : '.sophisticatedCore_sendOverlayMessage(',
-                '"trinkets_updated": "*"'                                  : '"trinkets": "*"'
+                '"trinkets_updated": "*"'                                  : '"trinkets": "*"',
+                // 1.21.11's recipe_unlocked trigger names its condition field "recipe", not "recipes".
+                '"recipes":'                                               : '"recipe":'
         ]
         fileTree(sharedDir.get().asFile).matching {
             include '**/*.java', '**/*.json', '**/*.accesswidener'
