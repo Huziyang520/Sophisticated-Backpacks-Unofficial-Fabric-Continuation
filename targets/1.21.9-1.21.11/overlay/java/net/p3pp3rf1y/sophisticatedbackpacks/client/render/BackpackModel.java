@@ -47,7 +47,7 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 	private static final Identifier BACKPACK_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/backpack.png");
 	private static final Identifier TANK_GLASS_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/tank_glass.png");
 	private static final RenderType BACKPACK_RENDER_TYPE = RenderTypes.entityCutout(BACKPACK_ENTITY_TEXTURE);
-	private static final RenderType TANK_GLASS_RENDER_TYPE = RenderTypes.entityTranslucent(TANK_GLASS_TEXTURE);
+	private static final RenderType TANK_GLASS_RENDER_TYPE = RenderTypes.entityCutout(TANK_GLASS_TEXTURE);
 	private static final RenderType BATTERY_RENDER_TYPE = RenderTypes.entityTranslucent(BACKPACK_ENTITY_TEXTURE);
 	private static final RenderType FLUID_RENDER_TYPE = RenderTypes.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
 	/**

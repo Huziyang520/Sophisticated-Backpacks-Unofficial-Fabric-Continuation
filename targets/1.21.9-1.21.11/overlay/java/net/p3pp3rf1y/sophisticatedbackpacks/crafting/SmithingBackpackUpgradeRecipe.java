@@ -2,14 +2,9 @@ package net.p3pp3rf1y.sophisticatedbackpacks.crafting;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.PlacementInfo;
-import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
-import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
@@ -18,13 +13,22 @@ import net.p3pp3rf1y.sophisticatedcore.SophisticatedCore;
 import net.p3pp3rf1y.sophisticatedcore.crafting.IWrapperRecipe;
 import net.p3pp3rf1y.sophisticatedcore.crafting.RecipeWrapperSerializer;
 
-import java.util.List;
 import java.util.Optional;
 
-public class SmithingBackpackUpgradeRecipe implements SmithingRecipe, IWrapperRecipe<SmithingTransformRecipe> {
+/**
+ * Smithing upgrade of a backpack, e.g. diamond to netherite.
+ * <p>
+ * Stays a {@link SmithingTransformRecipe} subclass so every consumer that resolves smithing recipes by
+ * class keeps working — JEI draws a smithing recipe through an extension registered for that exact type
+ * and renders nothing at all for an unrelated {@code SmithingRecipe} implementation.
+ */
+public class SmithingBackpackUpgradeRecipe extends SmithingTransformRecipe implements IWrapperRecipe<SmithingTransformRecipe> {
 	private final SmithingTransformRecipe compose;
 
 	public SmithingBackpackUpgradeRecipe(SmithingTransformRecipe compose) {
+		// 1.21.11 keeps the ingredients behind accessors and made the result field public; the widened
+		// field is the only way to hand the composed result to the super constructor.
+		super(compose.templateIngredient(), compose.baseIngredient(), compose.additionIngredient(), compose.result);
 		this.compose = compose;
 	}
 
@@ -57,38 +61,8 @@ public class SmithingBackpackUpgradeRecipe implements SmithingRecipe, IWrapperRe
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public RecipeSerializer<SmithingBackpackUpgradeRecipe> getSerializer() {
-		return (RecipeSerializer<SmithingBackpackUpgradeRecipe>) ModItems.SMITHING_BACKPACK_UPGRADE_RECIPE_SERIALIZER.get();
-	}
-
-	@Override
-	public Optional<Ingredient> templateIngredient() {
-		return compose.templateIngredient();
-	}
-
-	@Override
-	public Ingredient baseIngredient() {
-		return compose.baseIngredient();
-	}
-
-	@Override
-	public Optional<Ingredient> additionIngredient() {
-		return compose.additionIngredient();
-	}
-
-	@Override
-	public PlacementInfo placementInfo() {
-		return compose.placementInfo();
-	}
-
-	@Override
-	public List<RecipeDisplay> display() {
-		return compose.display();
-	}
-
-	@Override
-	public RecipeBookCategory recipeBookCategory() {
-		return compose.recipeBookCategory();
+	public RecipeSerializer<SmithingTransformRecipe> getSerializer() {
+		return (RecipeSerializer<SmithingTransformRecipe>) (RecipeSerializer<?>) ModItems.SMITHING_BACKPACK_UPGRADE_RECIPE_SERIALIZER.get();
 	}
 
 	@Override
