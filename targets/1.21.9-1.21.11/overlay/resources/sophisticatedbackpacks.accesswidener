@@ -5,6 +5,10 @@ accessible field net/minecraft/world/entity/item/ItemEntity pickupDelay I
 accessible field net/minecraft/world/entity/player/Inventory items Lnet/minecraft/core/NonNullList;
 
 accessible field net/minecraft/client/gui/screens/inventory/SmithingScreen EMPTY_SLOT_SMITHING_TEMPLATES Ljava/util/List;
+
+# The smithing upgrade wrapper has to pass the composed recipe's result on to its super constructor;
+# 1.21.11 made the field package private.
+accessible field net/minecraft/world/item/crafting/SmithingTransformRecipe result Lnet/minecraft/world/item/crafting/TransmuteResult;
 accessible field net/minecraft/client/gui/screens/inventory/SmithingScreen ERROR_TOOLTIP Lnet/minecraft/network/chat/Component;
 accessible field net/minecraft/client/gui/screens/inventory/SmithingScreen MISSING_TEMPLATE_TOOLTIP Lnet/minecraft/network/chat/Component;
 
