@@ -9,11 +9,17 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks;
 
 public class SBPCommand {
 	private static final int OP_LEVEL = 2;
+	// 26.4 turns node requirements into data synced to clients, so only PermissionProviderCheck is accepted.
+	private static final PermissionProviderCheck<CommandSourceStack> REQUIRE_GAMEMASTER =
+			Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
 
 	private SBPCommand() {}
 
@@ -28,11 +34,11 @@ public class SBPCommand {
 	private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection selection) {
 		LiteralCommandNode<CommandSourceStack> mainNode = dispatcher.register(
 				Commands.literal("sbp")
-						.requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+						.requires(REQUIRE_GAMEMASTER)
 						.then(ListCommand.register())
 						.then(GiveCommand.register())
 						.then(RemoveNonPlayerCommand.register())
 		);
-		dispatcher.register(Commands.literal("sophisticatedbackpacks").requires(cs -> cs.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)).redirect(mainNode));
+		dispatcher.register(Commands.literal("sophisticatedbackpacks").requires(REQUIRE_GAMEMASTER).redirect(mainNode));
 	}
 }
