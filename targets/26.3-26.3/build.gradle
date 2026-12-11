@@ -50,6 +50,7 @@ def overlaidJava = [
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackTintItemModel.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/command/BackpackPlayerArgumentType.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/command/BackpackUUIDArgumentType.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/RemoveNonPlayerCommand.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/command/SBPCommand.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/compat/jei/DyeRecipesMaker.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/data/CopyBackpackDataFunction.java',
