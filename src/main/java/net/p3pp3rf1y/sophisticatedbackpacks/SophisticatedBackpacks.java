@@ -1,11 +1,11 @@
 package net.p3pp3rf1y.sophisticatedbackpacks;
 
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
-import net.neoforged.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.p3pp3rf1y.sophisticatedbackpacks.command.SBPCommand;
 import net.p3pp3rf1y.sophisticatedbackpacks.common.CommonEventHandler;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
@@ -23,8 +23,8 @@ public class SophisticatedBackpacks implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.SERVER, Config.SERVER_SPEC);
-		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.COMMON, Config.COMMON_SPEC);
+		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.SYNCED, Config.SERVER_SPEC);
+		ConfigRegistry.INSTANCE.register(MOD_ID, ModConfig.Type.LOCAL, Config.COMMON_SPEC);
 		commonEventHandler.registerHandlers();
 		setup();
 		Config.SERVER.initListeners();

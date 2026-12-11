@@ -1,8 +1,19 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client;
 
+import net.minecraft.client.core.registries.ClientRegistries;
+
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+
+import net.minecraft.resources.ResourceKey;
+
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+
+import net.minecraft.core.Registry;
+
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.client.Minecraft;
@@ -66,11 +77,15 @@ public class ClientEventHandler {
 		registerBackpackLayer(); //event.registerReloadListener((ResourceManagerReloadListener) resourceManager -> registerBackpackLayer());
 	}
 
+	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void registerEntityRenderers() {
-		EntityRendererRegistry.register(EVERLASTING_BACKPACK_ITEM_ENTITY.get(), ItemEntityRenderer::new);
-		// 26.3 has no public BlockEntityRenderers.register; Fabric exposes the registry instead.
-		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry
-				.register(BACKPACK_TILE_TYPE.get(), context -> new BackpackBlockEntityRenderer());
+		// 26.4 replaced the Fabric registry helpers with the built-in client registries.
+		Registry.register((Registry) BuiltInClientRegistries.ENTITY_RENDERER,
+				ResourceKey.create(ClientRegistries.ENTITY_RENDERER, Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "everlasting_backpack_item")),
+				(EntityRendererProvider) ItemEntityRenderer::new);
+		Registry.register((Registry) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+				ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "backpack")),
+				(BlockEntityRendererProvider) context -> new BackpackBlockEntityRenderer());
 	}
 
 	/**

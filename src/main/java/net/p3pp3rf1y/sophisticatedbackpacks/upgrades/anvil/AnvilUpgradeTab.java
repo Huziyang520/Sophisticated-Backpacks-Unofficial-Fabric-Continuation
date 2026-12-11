@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.upgrades.anvil;
 
+import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.SlotPositions;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -112,16 +114,13 @@ public class AnvilUpgradeTab extends UpgradeSettingsTab<AnvilUpgradeContainer> {
 	@Override
 	protected void moveSlotsToTab() {
 		Slot firstInputSlot = getContainer().getSlots().get(0);
-		firstInputSlot.x = x - screen.sophisticatedCore_getGuiLeft() + 4;
-		firstInputSlot.y = y + 42 - screen.sophisticatedCore_getGuiTop() + 1;
+		SlotPositions.set(firstInputSlot, x - screen.sophisticatedCore_getGuiLeft() + 4, y + 42 - screen.sophisticatedCore_getGuiTop() + 1);
 
 		Slot secondInputSlot = getContainer().getSlots().get(1);
-		secondInputSlot.x = x - screen.sophisticatedCore_getGuiLeft() + getWidth() / 2 - 9;
-		secondInputSlot.y = y + 42 - screen.sophisticatedCore_getGuiTop() + 1;
+		SlotPositions.set(secondInputSlot, x - screen.sophisticatedCore_getGuiLeft() + getWidth() / 2 - 9, y + 42 - screen.sophisticatedCore_getGuiTop() + 1);
 
 		Slot resultSlot = getContainer().getSlots().get(2);
-		resultSlot.x = x - screen.sophisticatedCore_getGuiLeft() + getWidth() - 2 - 3 - 18;
-		resultSlot.y = y + 42 - screen.sophisticatedCore_getGuiTop() + 1;
+		SlotPositions.set(resultSlot, x - screen.sophisticatedCore_getGuiLeft() + getWidth() - 2 - 3 - 18, y + 42 - screen.sophisticatedCore_getGuiTop() + 1);
 	}
 
 	protected void renderCost(GuiGraphicsExtractor guiGraphics, int x, int y) {

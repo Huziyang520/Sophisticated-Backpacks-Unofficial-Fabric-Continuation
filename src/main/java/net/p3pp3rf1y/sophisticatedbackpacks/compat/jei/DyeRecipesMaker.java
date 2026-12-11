@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.compat.jei;
 
+import net.minecraft.util.CommonColors;
+
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -77,7 +79,7 @@ public class DyeRecipesMaker {
 	private static void addSingleColorRecipes(List<RecipeHolder<CraftingRecipe>> recipes) {
 		for (DyeColor color : DyeColor.values()) {
 			ItemStack backpackOutput = new ItemStack(ModItems.BACKPACK.get());
-			BackpackWrapper.fromStack(backpackOutput).setColors(color.getTextureDiffuseColor(), color.getTextureDiffuseColor());
+			BackpackWrapper.fromStack(backpackOutput).setColors(CommonColors.TEXTURE_TINT_COLORS.pick(color), CommonColors.TEXTURE_TINT_COLORS.pick(color));
 			List<Optional<Ingredient>> ingredients = new ArrayList<>();
 			ingredients.add(Optional.of(Ingredient.of(ModItems.BACKPACK.get())));
 			ingredients.add(Optional.of(ofTag(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", "dyes/" + color.getName())))));

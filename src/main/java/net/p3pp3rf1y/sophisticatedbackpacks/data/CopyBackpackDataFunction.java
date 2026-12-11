@@ -5,6 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
@@ -22,6 +24,11 @@ public class CopyBackpackDataFunction implements LootItemFunction {
 		}
 
 		return stack;
+	}
+
+	@Override
+	public void validate(ValidationContext validationContext) {
+		// Nothing to validate.
 	}
 
 	@Override

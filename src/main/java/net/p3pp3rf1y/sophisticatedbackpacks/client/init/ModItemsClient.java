@@ -1,11 +1,25 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client.init;
 
+import net.minecraft.client.core.registries.ClientRegistries;
+
+import net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks;
+
+import net.minecraft.resources.Identifier;
+
+import net.minecraft.resources.ResourceKey;
+
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+
+import net.minecraft.core.Registry;
+
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.world.item.crafting.BlastingRecipe;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.p3pp3rf1y.sophisticatedbackpacks.Config;
 import net.p3pp3rf1y.sophisticatedbackpacks.client.gui.BackpackScreen;
+import net.p3pp3rf1y.sophisticatedbackpacks.common.gui.BackpackContainer;
+import net.p3pp3rf1y.sophisticatedcore.common.gui.SettingsContainerMenu;
 import net.p3pp3rf1y.sophisticatedbackpacks.client.gui.BackpackSettingsScreen;
 import net.p3pp3rf1y.sophisticatedbackpacks.client.gui.SBPButtonDefinitions;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
@@ -53,9 +67,15 @@ import net.p3pp3rf1y.sophisticatedcore.upgrades.xppump.XpPumpUpgradeContainer;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.xppump.XpPumpUpgradeTab;
 
 public class ModItemsClient {
+	@SuppressWarnings({"unchecked", "rawtypes"})
 	public static void registerScreens() {
-		MenuScreens.register(ModItems.BACKPACK_CONTAINER_TYPE.get(), BackpackScreen::constructScreen);
-		MenuScreens.register(ModItems.SETTINGS_CONTAINER_TYPE.get(), BackpackSettingsScreen::constructScreen);
+		// 26.4 registers screens through the built-in client menu screen registry.
+		Registry.register((Registry) BuiltInClientRegistries.MENU_SCREEN,
+				ResourceKey.create(ClientRegistries.MENU_SCREEN, Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "backpack")),
+				(MenuScreens.ScreenConstructor<BackpackContainer, BackpackScreen>) BackpackScreen::constructScreen);
+		Registry.register((Registry) BuiltInClientRegistries.MENU_SCREEN,
+				ResourceKey.create(ClientRegistries.MENU_SCREEN, Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "settings")),
+				(MenuScreens.ScreenConstructor<SettingsContainerMenu<?>, BackpackSettingsScreen>) BackpackSettingsScreen::constructScreen);
 
 		UpgradeGuiManager.registerTab(ModItems.PICKUP_BASIC_TYPE, (ContentsFilteredUpgradeContainer<PickupUpgradeWrapper> uc, Position p, StorageScreenBase<?> s) ->
 				new PickupUpgradeTab.Basic(uc, p, s, Config.SERVER.pickupUpgrade.slotsInRow.get(), SBPButtonDefinitions.BACKPACK_CONTENTS_FILTER_TYPE));

@@ -6,37 +6,46 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackAccessLogger;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
-public class BackpackPlayerArgumentType implements ArgumentType<String> {
+public class BackpackPlayerArgumentType implements SerializableArgument.ContextFree<String> {
+	public static final BackpackPlayerArgumentType INSTANCE = new BackpackPlayerArgumentType();
+	public static final SerializableArgument.Type<BackpackPlayerArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
+
 	@Override
 	public String parse(StringReader reader) throws CommandSyntaxException {
 		return reader.readString();
 	}
 
 	@Override
-	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		if (context.getSource() instanceof CommandSourceStack) {
-			return SharedSuggestionProvider.suggest(BackpackAccessLogger.getPlayerNames().stream().sorted(Comparator.naturalOrder()).toList(), builder);
-		} else if (context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider) {
-			return sharedSuggestionProvider.customSuggestion(context);
-		}
-		return Suggestions.empty();
+	public SerializableArgument.Type<? extends SerializableArgument.ContextFree<String>> type() {
+		return TYPE;
 	}
 
-	public static BackpackPlayerArgumentType playerName() {
-		return new BackpackPlayerArgumentType();
+	@Override
+	public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
+		return suggest(BackpackAccessLogger.getPlayerNames(), builder);
 	}
 
 	@Override
 	public Collection<String> getExamples() {
-		return Collections.singleton("Player");
+		return List.of("Player");
+	}
+
+	static CompletableFuture<Suggestions> suggest(Collection<String> values, SuggestionsBuilder builder) {
+		String remaining = builder.getRemainingLowerCase();
+		values.stream().filter(value -> value.toLowerCase(Locale.ROOT).startsWith(remaining)).sorted().forEach(builder::suggest);
+		return builder.buildFuture();
+	}
+
+	public static ArgumentType<String> playerName() {
+		return INSTANCE.toBrigadier();
 	}
 }
