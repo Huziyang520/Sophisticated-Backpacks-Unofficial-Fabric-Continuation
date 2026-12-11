@@ -4,6 +4,7 @@ import com.mojang.math.Transformation;
 import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel;
+import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
 import net.minecraft.client.renderer.item.ItemModel;
@@ -60,9 +61,12 @@ public class BackpackModelModifier {
 
 	private static ItemModel[] bakeOverlayModels(int group, ItemModel.BakingContext bakeContext, org.joml.Matrix4fc transformation) {
 		ItemModel[] models = new ItemModel[4];
+		// The overlay quads carry tint index 0; without a tint source the layer has no tint list at all and the
+		// white overlay texture would be drawn untinted. The value is replaced with the fluid colour on update.
+		List<ItemTintSource> tints = List.of(new Constant(0xFFFFFF));
 		for (int level = 0; level < 4; level++) {
 			Identifier modelId = OVERLAY_MODEL_IDS.get(group * 4 + level);
-			models[level] = new CuboidItemModelWrapper.Unbaked(modelId, Optional.<Transformation>empty(), List.<ItemTintSource>of())
+			models[level] = new CuboidItemModelWrapper.Unbaked(modelId, Optional.<Transformation>empty(), tints)
 					.bake(bakeContext, transformation);
 		}
 		return models;
