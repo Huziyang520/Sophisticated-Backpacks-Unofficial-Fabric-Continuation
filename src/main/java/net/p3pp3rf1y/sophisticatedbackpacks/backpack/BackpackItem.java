@@ -1,5 +1,9 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.backpack;
 
+import net.minecraft.sounds.SoundEvents;
+
+import net.minecraft.util.CommonColors;
+
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
@@ -31,7 +35,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -100,7 +103,7 @@ public class BackpackItem extends ItemBase implements IStashStorageItem {
 
 		for (DyeColor color : DyeColor.values()) {
 			ItemStack stack = new ItemStack(this);
-			setColors(stack, color.getTextureDiffuseColor(), color.getTextureDiffuseColor());
+			setColors(stack, CommonColors.TEXTURE_TINT_COLORS.pick(color), CommonColors.TEXTURE_TINT_COLORS.pick(color));
 			itemConsumer.accept(stack);
 		}
 
@@ -220,8 +223,8 @@ public class BackpackItem extends ItemBase implements IStashStorageItem {
 				stopBackpackSounds(backpack, level, pos);
 			}
 
-			SoundType soundtype = placementState.getSoundType();
-			level.playSound(player, pos, soundtype.getPlaceSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
+			// 26.4 block sounds are data driven, so the placement sound is taken from the block's wool sound set.
+			SoundEvents.WOOL.placeSound().ifPresent(sound -> level.playSound(player, pos, sound, SoundSource.BLOCKS, 1.0F, 0.8F));
 			if (player == null || !player.isCreative()) {
 				backpack.shrink(1);
 			}

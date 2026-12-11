@@ -1,0 +1,204 @@
+plugins {
+    id 'idea'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+
+repositories {
+    mavenLocal()
+    maven { name = 'Aliyun Public'; url = 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+    maven { url = "https://maven.fabricmc.net/" }
+    maven { url = "https://maven.shedaniel.me/" }
+    maven { url = "https://maven.terraformersmc.com/releases/" }
+    maven { url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/" }
+    maven { url = "https://modmaven.dev" }
+    maven { url = "https://maven.nucleoid.xyz/releases" }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter { includeGroup "maven.modrinth" }
+    }
+}
+
+group = mod_group_id
+version = "${project.minecraft_version}-${project.mod_version}"
+
+base {
+    archivesName = "${mod_id}"
+}
+
+ext.jarFileVersion = "${project.mod_version}-fabric-${project.minecraft_version_slug}"
+tasks.withType(Jar).configureEach {
+    archiveVersion = project.jarFileVersion
+}
+
+def sharedDir = layout.buildDirectory.dir('shared')
+def overlaidJava = [
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/Config.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/SophisticatedBackpacks.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlock.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlockEntity.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/ClientEventHandler.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/ModMenuIntegration.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/gui/BackpackScreen.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/init/ModItemsClient.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackTintItemModel.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/BackpackPlayerArgumentType.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/BackpackUUIDArgumentType.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/SBPCommand.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/compat/jei/DyeRecipesMaker.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/data/CopyBackpackDataFunction.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/data/SBLootEnabledCondition.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/init/ModItems.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/anvil/AnvilUpgradeTab.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/refill/RefillUpgradeTab.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/smithing/SmithingUpgradeContainer.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/smithing/SmithingUpgradeTab.java'
+]
+
+def syncShared = tasks.register('syncShared', Sync) {
+    from(file('../../src/main')) {
+        exclude overlaidJava
+    }
+    from(file('../../src/generated/resources')) {
+        into('resources')
+    }
+    from(file('../../src/generated/main')) {
+        into('java')
+    }
+    into(sharedDir)
+}
+tasks.named('compileJava') { dependsOn syncShared }
+tasks.named('processResources') { dependsOn syncShared }
+
+sourceSets {
+    main {
+        java.srcDirs = [sharedDir.get().dir('java').asFile, file('overlay/java')]
+        resources.srcDirs = [file('overlay/resources'), sharedDir.get().dir('resources').asFile]
+    }
+}
+
+loom {
+    runtimeOnlyLog4j = true
+
+    def overlayAw = file('overlay/resources/sophisticatedbackpacks.accesswidener')
+    accessWidenerPath = overlayAw.exists() ? overlayAw : file('../../src/main/resources/sophisticatedbackpacks.accesswidener')
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force "net.fabricmc:fabric-loader:$project.loader_version"
+        force "net.fabricmc.fabric-api:fabric-api:$project.fabric_version"
+    }
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:$project.minecraft_version")
+
+    if (project.mixin_extras_version != "none") {
+        include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${mixin_extras_version}")))
+    }
+
+    implementation("net.fabricmc:fabric-loader:$project.loader_version")
+    implementation("net.fabricmc.fabric-api:fabric-api:$project.fabric_version")
+
+    implementation("javax.annotation:javax.annotation-api:1.3.2")
+    implementation("com.google.code.findbugs:jsr305:3.0.2")
+
+    implementation("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${project.forge_config_api_port_version}")
+    implementation("sophisticatedcore:sophisticatedcore:${project.sc_version}")
+
+    compileOnly("mezz.jei:jei-$minecraft_version-fabric:$jei_version")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:${project.rei_version}")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:${project.rei_version}")
+    compileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}")
+    compileOnly("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}")
+    compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}")
+    compileOnly("maven.modrinth:jade:${project.jade_version}")
+    compileOnly("maven.modrinth:crafting-tweaks:${project.crafting_tweaks_version}")
+    compileOnly("maven.modrinth:balm:${project.balm_version}")
+    compileOnly("eu.pb4:trinkets:${project.trinkets_version}") { transitive = false }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 25
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from('../../LICENSE') {
+        include 'LICENSE'
+        into ''
+    }
+
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : "p3pp3rf1y",
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : "p3pp3rf1y",
+                'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    var replaceProperties = [
+            mod_id              : project.mod_id,
+            mod_name            : project.mod_name,
+            mod_license         : project.mod_license,
+            mod_version         : project.mod_version,
+            mod_issue_tracker_url: project.mod_issue_tracker_url,
+            mod_sources_url     : project.mod_sources_url,
+            mod_logo_file       : project.mod_logo_file,
+            mod_credits         : project.mod_credits,
+            mod_description     : project.mod_description,
+            mod_display_url     : project.mod_display_url,
+            minecraft_version   : project.minecraft_version_range,
+            loader_version      : project.loader_version,
+            fabric_version      : project.fabric_version,
+            forge_config_version: project.forge_config_version,
+            jei_version         : project.jei_version,
+            sc_version          : project.sc_version
+    ]
+
+    inputs.properties replaceProperties
+
+    var mod_authors = []
+    for (String author in project.mod_authors.split(',')) {
+        mod_authors.add("\"${author.trim()}\"")
+    }
+
+    filesMatching("fabric.mod.json") {
+        expand replaceProperties
+
+        filter { String line ->
+            line = line.replace("[\"mod_authors\"]", mod_authors.toString())
+            line
+        }
+    }
+
+    filesMatching("pack.mcmeta") {
+        expand replaceProperties
+    }
+}

@@ -1,5 +1,9 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.upgrades.refill;
 
+import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.GuiHelper;
+
+import net.minecraft.util.CommonColors;
+
 import org.joml.Matrix3x2fStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -51,11 +55,13 @@ public abstract class RefillUpgradeTab extends UpgradeSettingsTab<RefillUpgradeC
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
 		if (!shouldRender.getAsBoolean()) {
 			return;
 		}
-		super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		int mouseX = GuiHelper.getMouseX();
+		int mouseY = GuiHelper.getMouseY();
+		super.extractRenderState(guiGraphics);
 
 		if (!filterLogicControl.isMouseOver(mouseX, mouseY)) {
 			resetAdditionalTooltip();
@@ -137,7 +143,7 @@ public abstract class RefillUpgradeTab extends UpgradeSettingsTab<RefillUpgradeC
 					RefillUpgradeWrapper.TargetSlot ts = getContainer().getTargetSlot(slotIndex);
 					RefillUpgradeWrapper.TargetSlot targetSlot = slotBeingChanged == slotIndex ? targetSlotBeingChanged : ts;
 					guiGraphics.text(font, targetSlot.getAcronym(),
-							getX() + (slotIndex % slotsInRow) * 18 + 10, getY() + (slotIndex / slotsInRow) * 18 + 2, DyeColor.GREEN.getTextColor());
+							getX() + (slotIndex % slotsInRow) * 18 + 10, getY() + (slotIndex / slotsInRow) * 18 + 2, CommonColors.TEXTURE_TINT_COLORS.pick(DyeColor.GREEN));
 				}
 			});
 
@@ -151,8 +157,10 @@ public abstract class RefillUpgradeTab extends UpgradeSettingsTab<RefillUpgradeC
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
-			super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+		public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+			int mouseX = GuiHelper.getMouseX();
+			int mouseY = GuiHelper.getMouseY();
+			super.extractRenderState(guiGraphics);
 
 			int slot = getSlot(mouseX, mouseY);
 

@@ -13,7 +13,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -387,7 +386,6 @@ public class ModItems {
 	}
 
 	public static void registerDispenseBehavior() {
-		ModItems.BACKPACKS.forEach(backpack -> DispenserBlock.registerBehavior(backpack.get(), new BackpackDispenseBehavior()));
 	}
 
 	public static void registerCauldronInteractions() {
@@ -430,20 +428,4 @@ public class ModItems {
 		}
 	}
 
-	private static class BackpackDispenseBehavior extends OptionalDispenseItemBehavior {
-		@Override
-		protected ItemStack execute(BlockSource source, ItemStack stack) {
-			setSuccess(false);
-			Item item = stack.getItem();
-			if (item instanceof BackpackItem backpackItem) {
-				Direction dispenserDirection = source.state().getValue(DispenserBlock.FACING);
-				BlockPos blockpos = source.pos().relative(dispenserDirection);
-				Direction against = source.level().isEmptyBlock(blockpos.below()) ? dispenserDirection.getOpposite() : Direction.UP;
-
-				setSuccess(backpackItem.tryPlace(null, dispenserDirection.getAxis() == Direction.Axis.Y ? Direction.NORTH : dispenserDirection.getOpposite(), new DirectionalPlaceContext(source.level(), blockpos, dispenserDirection, stack, against)).consumesAction());
-			}
-
-			return stack;
-		}
-	}
 }

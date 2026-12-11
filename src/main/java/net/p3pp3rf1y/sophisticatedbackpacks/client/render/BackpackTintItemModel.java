@@ -118,7 +118,7 @@ public class BackpackTintItemModel implements ItemModel {
 	}
 
 	private static int getLevelIndex(float ratio) {
-		return Mth.clamp(Mth.ceil(ratio * 4), 1, 4) - 1;
+		return Math.max(1, Math.min(4, Mth.ceil(ratio * 4))) - 1;
 	}
 
 	private static String getVariantKey(RenderInfo renderInfo) {

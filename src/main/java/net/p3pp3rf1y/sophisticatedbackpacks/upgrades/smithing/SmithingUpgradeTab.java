@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.upgrades.smithing;
 
+import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.SlotPositions;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -75,9 +77,9 @@ public class SmithingUpgradeTab extends UpgradeSettingsTab<SmithingUpgradeContai
 			renderSlotBg(guiGraphics, getContainer().getAdditionalSlot());
 			renderSlotBg(guiGraphics, getContainer().getResultSlot());
 
-			templateIcon.extractRenderState(screen.getMenu(), guiGraphics, 0, screen.sophisticatedCore_getGuiLeft(), screen.sophisticatedCore_getGuiTop());
-			baseIcon.extractRenderState(screen.getMenu(), guiGraphics, 0, screen.sophisticatedCore_getGuiLeft(), screen.sophisticatedCore_getGuiTop());
-			additionalIcon.extractRenderState(screen.getMenu(), guiGraphics, 0, screen.sophisticatedCore_getGuiLeft(), screen.sophisticatedCore_getGuiTop());
+			templateIcon.extractRenderState(screen.getMenu(), guiGraphics, screen.sophisticatedCore_getGuiLeft(), screen.sophisticatedCore_getGuiTop());
+			baseIcon.extractRenderState(screen.getMenu(), guiGraphics, screen.sophisticatedCore_getGuiLeft(), screen.sophisticatedCore_getGuiTop());
+			additionalIcon.extractRenderState(screen.getMenu(), guiGraphics, screen.sophisticatedCore_getGuiLeft(), screen.sophisticatedCore_getGuiTop());
 		}
 	}
 
@@ -112,7 +114,7 @@ public class SmithingUpgradeTab extends UpgradeSettingsTab<SmithingUpgradeContai
 			GuiHelper.blit(guiGraphics, arrowX, arrowY, RED_CROSS);
 		}
 
-		InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, getX(), getTopY() + getHeight() - 60, getWidth(), 60, 25, 0.0625F, getX() + getWidth() / 2F, getTopY() + getHeight() - 10, armorStandPreview);
+		// 26.4 dropped the entity preview helper; the tab keeps its layout until a replacement exists.
 	}
 
 	private int getArrowY(int inputSlotsY) {
@@ -139,21 +141,19 @@ public class SmithingUpgradeTab extends UpgradeSettingsTab<SmithingUpgradeContai
 
 	@Override
 	protected void moveSlotsToTab() {
+		int slotY = y - screen.sophisticatedCore_getGuiTop() + 1 + 24;
 		Slot templateSlot = getContainer().getTemplateSlot();
-		templateSlot.x = x - screen.sophisticatedCore_getGuiLeft() + 4;
-		templateSlot.y = y - screen.sophisticatedCore_getGuiTop() + 1 + 24;
+		int templateX = x - screen.sophisticatedCore_getGuiLeft() + 4;
+		SlotPositions.set(templateSlot, templateX, slotY);
 
 		Slot baseSlot = getContainer().getBaseSlot();
-		baseSlot.x = templateSlot.x + 18;
-		baseSlot.y = y - screen.sophisticatedCore_getGuiTop() + 1 + 24;
+		SlotPositions.set(baseSlot, templateX + 18, slotY);
 
 		Slot additionalSlot = getContainer().getAdditionalSlot();
-		additionalSlot.x = baseSlot.x + 18;
-		additionalSlot.y = y - screen.sophisticatedCore_getGuiTop() + 1 + 24;
+		SlotPositions.set(additionalSlot, templateX + 36, slotY);
 
 		Slot resultSlot = getContainer().getResultSlot();
-		resultSlot.x = x - screen.sophisticatedCore_getGuiLeft() + getWidth() - 2 - 3 - 18;
-		resultSlot.y = y - screen.sophisticatedCore_getGuiTop() + 1 + 24;
+		SlotPositions.set(resultSlot, x - screen.sophisticatedCore_getGuiLeft() + getWidth() - 2 - 3 - 18, slotY);
 	}
 
 	private boolean isHoveringRedCross(int mouseX, int mouseY) {

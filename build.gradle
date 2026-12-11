@@ -8,7 +8,7 @@ buildscript {
 
 plugins {
     id 'idea'
-    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
     id 'maven-publish'
     id "net.darkhax.curseforgegradle" version "1.1.15"
     id "com.modrinth.minotaur" version "2.+"
@@ -52,7 +52,7 @@ repositories {
         name = "Fuzs Mod Resources"
         url = "https://raw.githubusercontent.com/Fuzss/modresources/main/maven/"
     }
-    maven { url = "https://maven.nova-committee.cn/releases" } // Modern KeyBinding
+    // maven { url = "https://maven.nova-committee.cn/releases" } // Modern KeyBinding (TLS broken, unused)
     maven { url = "https://maven.terraformersmc.com/releases/" } // Emi
     maven { url = "https://maven.shedaniel.me/" } // REI and deps
     exclusiveContent {
@@ -110,6 +110,11 @@ fabricApi {
         setModId(project.mod_id)
         setOutputDirectory(getProject().file("src/generated/resources")) // Set output directory to the same as the forge version
     }
+}
+
+// Compiling against a recipe viewer that has no build for this Minecraft version would only ever fail.
+if (project.rei_version == "none") {
+    sourceSets.main.java.exclude("net/p3pp3rf1y/sophisticatedbackpacks/compat/rei/**")
 }
 
 loom {
@@ -204,18 +209,20 @@ dependencies {
     // JEI
     //compileOnlyApi("mezz.jei:jei-$minecraft_version-common-api:$jei_version")
     compileOnly("mezz.jei:jei-$minecraft_version-fabric:$jei_version")
-    // REI
-    compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:$rei_version")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:$rei_version")
-    compileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}")
+    // REI: no build exists for every Minecraft version, so the compat package follows this flag.
+    if (project.rei_version != "none") {
+        compileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:$rei_version")
+        compileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:$rei_version")
+        compileOnly("me.shedaniel:RoughlyEnoughItems-fabric:${project.rei_version}")
+    }
 
     compileOnly("me.shedaniel.cloth:cloth-config-fabric:$project.cloth_config_version")
     compileOnly("com.terraformersmc:modmenu:$project.modmenu_version")
 
     compileOnly("maven.modrinth:jade:${project.jade_version}")
 
-    compileOnly("maven.modrinth:crafting-tweaks:26.3.0.1+fabric-26.3")
-    compileOnly("maven.modrinth:balm:26.3.0.3+fabric-26.3")
+    compileOnly("maven.modrinth:crafting-tweaks:26.4.0.1+fabric-26.4")
+    compileOnly("maven.modrinth:balm:26.4.0.1+fabric-26.4")
 
     compileOnly("eu.pb4:trinkets:${project.trinkets_version}") { transitive = false }
 

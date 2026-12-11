@@ -26,12 +26,6 @@
         "jei_mod_plugin": [
             "net.p3pp3rf1y.sophisticatedbackpacks.compat.jei.SBPPlugin"
         ],
-        "rei_common": [
-            "net.p3pp3rf1y.sophisticatedbackpacks.compat.rei.REIServerCompat"
-        ],
-        "rei_client": [
-            "net.p3pp3rf1y.sophisticatedbackpacks.compat.rei.REIClientCompat"
-        ],
         "modmenu": [
             "net.p3pp3rf1y.sophisticatedbackpacks.client.ModMenuIntegration"
         ]

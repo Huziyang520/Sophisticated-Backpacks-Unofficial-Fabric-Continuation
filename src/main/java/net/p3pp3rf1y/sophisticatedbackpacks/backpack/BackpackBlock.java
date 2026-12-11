@@ -1,5 +1,7 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.backpack;
 
+import net.minecraft.sounds.SoundEvents;
+
 import com.mojang.math.Axis;
 import net.p3pp3rf1y.sophisticatedcore.platform.RegistryRegistrationContext;
 import net.p3pp3rf1y.sophisticatedcore.platform.TransferHelper;
@@ -29,7 +31,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -87,7 +89,7 @@ public class BackpackBlock extends Block implements EntityBlock, SimpleWaterlogg
 	}
 
 	public BackpackBlock(float explosionResistance) {
-		super(RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOL).noOcclusion().strength(0.8F, explosionResistance).sound(SoundType.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+		super(RegistryRegistrationContext.blockProperties().mapColor(MapColor.WOOL).noOcclusion().strength(0.8F, explosionResistance).sound(BlockSoundSets.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
 		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false).setValue(LEFT_TANK, false).setValue(RIGHT_TANK, false));
 	}
 
@@ -103,7 +105,7 @@ public class BackpackBlock extends Block implements EntityBlock, SimpleWaterlogg
 
 	@Override
 	public FluidState getFluidState(BlockState state) {
-		return Boolean.TRUE.equals(state.getValue(WATERLOGGED)) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+		return Boolean.TRUE.equals(state.getValue(WATERLOGGED)) ? Fluids.WATER.getSource() : super.getFluidState(state);
 	}
 
 	@Override
@@ -216,8 +218,7 @@ public class BackpackBlock extends Block implements EntityBlock, SimpleWaterlogg
 		player.getCooldowns().addCooldown(backpack, 5);
 		level.removeBlock(pos, false);
 
-		SoundType soundType = state.getSoundType();
-		level.playSound(null, pos, soundType.getBreakSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+		SoundEvents.WOOL.breakSound().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 0.8F));
 	}
 
 	@Override
