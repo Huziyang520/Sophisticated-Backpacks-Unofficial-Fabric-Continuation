@@ -178,7 +178,7 @@ processResources {
             fabric_version      : project.fabric_version,
             forge_config_version: project.forge_config_version,
             jei_version         : project.jei_version,
-            sc_version          : project.sc_version
+            sc_version          : ">=${project.core_version} <2.0.0"
     ]
 
     inputs.properties replaceProperties
