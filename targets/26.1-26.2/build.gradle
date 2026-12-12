@@ -44,6 +44,7 @@ def overlaidJava = [
         'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlock.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/KeybindHandler.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/gui/BackpackScreen.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackTintItemModel.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackModel.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackBlockEntityRenderer.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackLayerRenderer.java',
@@ -65,6 +66,8 @@ def syncShared = tasks.register('syncShared', Sync) {
         exclude overlaidJava
     }
     from(file('../../src/generated/resources')) {
+        // 这些版本的掉落表函数字段叫 functions，26.3+ 叫 modifier，用 overlay 里的版本。
+        exclude 'data/sophisticatedbackpacks/loot_table/blocks/**'
         into('resources')
     }
     into(sharedDir)

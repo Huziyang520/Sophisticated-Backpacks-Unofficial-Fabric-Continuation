@@ -84,6 +84,8 @@ def syncShared = tasks.register('syncShared', Sync) {
         exclude 'java/net/p3pp3rf1y/sophisticatedbackpacks/compat/trinkets/**'
     }
     from(file('../../src/generated/resources')) {
+        // 这些版本的掉落表函数字段叫 functions，26.3+ 叫 modifier，用 overlay 里的版本。
+        exclude 'data/sophisticatedbackpacks/loot_table/blocks/**'
         into('resources')
     }
     into(sharedDir)

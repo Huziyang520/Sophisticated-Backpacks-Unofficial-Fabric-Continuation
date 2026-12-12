@@ -1,22 +1,33 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client.render;
 
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FaceInfo;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
+import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.FluidSprites;
 import net.p3pp3rf1y.sophisticatedcore.platform.FluidStack;
 import net.p3pp3rf1y.sophisticatedcore.renderdata.RenderInfo;
 import net.p3pp3rf1y.sophisticatedcore.renderdata.TankPosition;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IRenderedBatteryUpgrade;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IRenderedTankUpgrade;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -32,6 +43,14 @@ public class BackpackTintItemModel implements ItemModel {
 	private static final int BORDER_TINT_INDEX = 1;
 	private static final int OVERLAY_TINT_INDEX = 0;
 	private static final int CHARGE_COLOR = 0xFF3CE03C;
+	/** Tank fluid box in model pixels, mirrored from the block model's tank cavity. */
+	private static final float LEFT_TANK_X = 12.85F;
+	private static final float RIGHT_TANK_X = 0.65F;
+	private static final float TANK_FLUID_WIDTH = 2.5F;
+	private static final float TANK_FLUID_DEPTH = 2.5F;
+	private static final float TANK_FLUID_Y = 1.5F;
+	private static final float TANK_FLUID_HEIGHT = 6F;
+	private static final float TANK_FLUID_Z = 6.75F;
 
 	private final ItemModel fallback;
 	private final Map<String, ItemModel> variants;
@@ -84,17 +103,68 @@ public class BackpackTintItemModel implements ItemModel {
 		if (fluid.isEmpty() || tankInfo.getFillRatio() <= 0) {
 			return;
 		}
+		TextureAtlasSprite still = FluidSprites.getStillSprite(fluid.get().getFluid());
+		if (still == null) {
+			return;
+		}
 		int modelIndex = getLevelIndex(tankInfo.getFillRatio());
 		if (modelIndex < 0 || modelIndex >= models.length) {
 			return;
 		}
 		int layer = state.activeLayerCount;
+		// The level model only supplies the layer's item transform, light flag and particle; its white
+		// placeholder quads are swapped for the fluid's own still texture so the icon shows the fluid
+		// instead of a white block (a fluid without a render handler has no tint to hide that).
 		models[modelIndex].update(state, stack, resolver, context, level, owner, seed);
-		if (state.activeLayerCount > layer && state.layers[layer] != null) {
-			int color = FluidVariantRendering.getColor(fluid.get().getVariant());
-			setTint(state.layers[layer].prepareTintLayers(OVERLAY_TINT_INDEX + 1), OVERLAY_TINT_INDEX, color | 0xFF000000);
-			state.appendModelIdentityElement(color);
+		if (state.activeLayerCount <= layer || state.layers[layer] == null) {
+			return;
 		}
+		List<BakedQuad> quads = buildFluidQuads(still, tankInfo.getFillRatio(), position == TankPosition.LEFT);
+		ItemStackRenderState.LayerRenderState layerState = state.layers[layer];
+		List<BakedQuad> layerQuads = layerState.prepareQuadList();
+		layerQuads.clear();
+		layerQuads.addAll(quads);
+		// The placeholder model is cutout; the fluid sprite is translucent and needs blending.
+		layerState.setRenderType(Sheets.translucentBlockItemSheet());
+		int color = FluidVariantRendering.getColor(fluid.get().getVariant());
+		setTint(layerState.prepareTintLayers(OVERLAY_TINT_INDEX + 1), OVERLAY_TINT_INDEX, color | 0xFF000000);
+		state.appendModelIdentityElement(color);
+	}
+
+	private static List<BakedQuad> buildFluidQuads(TextureAtlasSprite sprite, float fillRatio, boolean left) {
+		float x0 = (left ? LEFT_TANK_X : RIGHT_TANK_X) / 16F;
+		float x1 = x0 + TANK_FLUID_WIDTH / 16F;
+		float y0 = TANK_FLUID_Y / 16F;
+		float y1 = y0 + fillRatio * TANK_FLUID_HEIGHT / 16F;
+		float z0 = TANK_FLUID_Z / 16F;
+		float z1 = z0 + TANK_FLUID_DEPTH / 16F;
+		// Side faces stretch the top of the still texture over the filled height, the same slice the
+		// in-world tank draws, so both views of the same tank look alike.
+		float sideV = 16F * fillRatio;
+		List<BakedQuad> quads = new ArrayList<>(5);
+		quads.add(fluidQuad(x0, y0, z0, x1, y1, z1, Direction.UP, sprite, 0F, 0F, 16F, 16F));
+		quads.add(fluidQuad(x0, y0, z0, x1, y1, z1, Direction.NORTH, sprite, 0F, 0F, 16F, sideV));
+		quads.add(fluidQuad(x0, y0, z0, x1, y1, z1, Direction.SOUTH, sprite, 0F, 0F, 16F, sideV));
+		quads.add(fluidQuad(x0, y0, z0, x1, y1, z1, Direction.WEST, sprite, 0F, 0F, 16F, sideV));
+		quads.add(fluidQuad(x0, y0, z0, x1, y1, z1, Direction.EAST, sprite, 0F, 0F, 16F, sideV));
+		return quads;
+	}
+
+	private static BakedQuad fluidQuad(float x0, float y0, float z0, float x1, float y1, float z1, Direction direction,
+			TextureAtlasSprite sprite, float minU, float minV, float maxU, float maxV) {
+		Vector3fc from = new Vector3f(x0 * 16F, y0 * 16F, z0 * 16F);
+		Vector3fc to = new Vector3f(x1 * 16F, y1 * 16F, z1 * 16F);
+		FaceInfo faceInfo = FaceInfo.fromFacing(direction);
+		Vector3fc[] positions = new Vector3fc[4];
+		long[] packedUvs = new long[4];
+		for (int vertex = 0; vertex < 4; vertex++) {
+			positions[vertex] = faceInfo.getVertexInfo(vertex).select(from, to).div(16F);
+			float u = vertex == 0 || vertex == 1 ? minU : maxU;
+			float v = vertex == 0 || vertex == 3 ? minV : maxV;
+			packedUvs[vertex] = UVPair.pack(sprite.getU(u / 16F), sprite.getV(v / 16F));
+		}
+		return new BakedQuad(positions[0], positions[1], positions[2], positions[3],
+				packedUvs[0], packedUvs[1], packedUvs[2], packedUvs[3], OVERLAY_TINT_INDEX, direction, sprite, false, 0);
 	}
 
 	private static void addChargeLayer(ItemStackRenderState state, ItemStack stack, ItemModelResolver resolver,
@@ -116,7 +186,7 @@ public class BackpackTintItemModel implements ItemModel {
 	}
 
 	private static int getLevelIndex(float ratio) {
-		return Mth.clamp(Mth.ceil(ratio * 4), 1, 4) - 1;
+		return Math.max(1, Math.min(4, Mth.ceil(ratio * 4))) - 1;
 	}
 
 	private static String getVariantKey(RenderInfo renderInfo) {
