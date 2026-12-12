@@ -107,9 +107,7 @@ configurations.all {
 dependencies {
     minecraft("com.mojang:minecraft:$project.minecraft_version")
 
-    if (project.mixin_extras_version != "none") {
-        include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${mixin_extras_version}")))
-    }
+    // Fabric Loader 自带 MixinExtras，编译期由 loader 提供，不再内嵌进 jar。
 
     implementation("net.fabricmc:fabric-loader:$project.loader_version")
     implementation("net.fabricmc.fabric-api:fabric-api:$project.fabric_version")
