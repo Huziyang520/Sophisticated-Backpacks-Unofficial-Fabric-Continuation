@@ -142,6 +142,21 @@ def patchShared = tasks.register('patchShared') {
             replacements.each { from, to -> text = text.replace(from, to) }
             file.setText(text, 'UTF-8')
         }
+
+        // Shared datagen writes the 26.3 loot schema; this range reads "functions"/"function"
+        // and a misparsed pool makes a broken backpack drop nothing.
+        def lootRoot = new File(sharedDir.get().asFile, 'resources/data/sophisticatedbackpacks/loot_table')
+        if (lootRoot.isDirectory()) {
+            lootRoot.eachFileRecurse { file ->
+                if (!file.name.endsWith('.json')) {
+                    return
+                }
+                String text = file.getText('UTF-8')
+                text = text.replace('"modifier":', '"functions":')
+                text = text.replace('"type": "sophisticatedbackpacks:', '"function": "sophisticatedbackpacks:')
+                file.setText(text, 'UTF-8')
+            }
+        }
     }
 }
 tasks.named('compileJava') { dependsOn patchShared }

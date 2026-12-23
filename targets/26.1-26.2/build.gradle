@@ -69,8 +69,28 @@ def syncShared = tasks.register('syncShared', Sync) {
     }
     into(sharedDir)
 }
-tasks.named('compileJava') { dependsOn syncShared }
-tasks.named('processResources') { dependsOn syncShared }
+// The shared datagen output is written in the 26.3 loot schema; this range still reads
+// "functions"/"function", and a misparsed pool makes a broken backpack drop nothing.
+def patchLoot = tasks.register('patchLoot') {
+    dependsOn syncShared
+    doLast {
+        def lootRoot = new File(sharedDir.get().asFile, 'resources/data/sophisticatedbackpacks/loot_table')
+        if (!lootRoot.isDirectory()) {
+            return
+        }
+        lootRoot.eachFileRecurse { file ->
+            if (!file.name.endsWith('.json')) {
+                return
+            }
+            String text = file.getText('UTF-8')
+            text = text.replace('"modifier":', '"functions":')
+            text = text.replace('"type": "sophisticatedbackpacks:', '"function": "sophisticatedbackpacks:')
+            file.setText(text, 'UTF-8')
+        }
+    }
+}
+tasks.named('compileJava') { dependsOn patchLoot }
+tasks.named('processResources') { dependsOn patchLoot }
 
 sourceSets {
     main {

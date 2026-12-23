@@ -399,12 +399,22 @@ public class ModItems {
 					return backpackWrapper.getContentsUuid().isEmpty() ? EmptyItemHandler.INSTANCE : backpackWrapper.getInventoryForInputOutput();
 				}, backpacks);
 		FluidStorage.ITEM.registerForItems((stack, ctx) -> {
-					if (Boolean.FALSE.equals(Config.SERVER.itemFluidHandlerEnabled.get())) {
+					if (!isItemFluidHandlerEnabled()) {
 						return null;
 					}
 					return BackpackWrapper.fromStack(stack).getItemFluidHandler().orElse(null);
 				}, backpacks);
 		net.p3pp3rf1y.sophisticatedcore.api.energy.EnergyStorage.ITEM.registerForItems((stack, ctx) -> BackpackWrapper.fromStack(stack).getEnergyStorage().orElse(null), backpacks);
+	}
+
+	// Other mods' custom ingredients query fluid capabilities while recipes load,
+	// which happens before this mod's synced config is loaded.
+	private static boolean isItemFluidHandlerEnabled() {
+		try {
+			return !Boolean.FALSE.equals(Config.SERVER.itemFluidHandlerEnabled.get());
+		} catch (IllegalStateException e) {
+			return false;
+		}
 	}
 
 	private static class BackpackCauldronInteraction implements CauldronInteraction {
