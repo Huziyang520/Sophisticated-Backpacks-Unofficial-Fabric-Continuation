@@ -74,7 +74,25 @@ def overlaidJava = [
         'java/net/p3pp3rf1y/sophisticatedbackpacks/mixin/client/LivingEntityRendererExtractMixin.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/network/InventoryInteractionPayload.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.java',
-        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/refill/RefillUpgradeWrapper.java'
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/refill/RefillUpgradeWrapper.java',
+        // Ported to 26.4 APIs in the shared tree; this range keeps the pre-port versions.
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/SophisticatedBackpacks.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackBlockEntity.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/ClientEventHandler.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/ModMenuIntegration.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/init/ModItemsClient.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackTintItemModel.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/BackpackPlayerArgumentType.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/BackpackUUIDArgumentType.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/RemoveNonPlayerCommand.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/command/SBPCommand.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/compat/jei/DyeRecipesMaker.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/data/SBLootEnabledCondition.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/anvil/AnvilUpgradeTab.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/refill/RefillUpgradeTab.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/smithing/SmithingUpgradeContainer.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/smithing/SmithingUpgradeTab.java'
 ]
 
 // Recipes, advancements, loot tables and tags are datagen output under src/generated, not src/main.
@@ -82,6 +100,13 @@ def syncShared = tasks.register('syncShared', Sync) {
     from(file('../../src/main')) {
         exclude overlaidJava
         exclude 'java/net/p3pp3rf1y/sophisticatedbackpacks/compat/trinkets/**'
+    }
+    from(file('../../src/legacy/java')) {
+        // These three already have this range's own overlay copies.
+        exclude 'net/p3pp3rf1y/sophisticatedbackpacks/client/render/BackpackTintItemModel.java'
+        exclude 'net/p3pp3rf1y/sophisticatedbackpacks/compat/jei/DyeRecipesMaker.java'
+        exclude 'net/p3pp3rf1y/sophisticatedbackpacks/data/SBLootEnabledCondition.java'
+        into('java')
     }
     from(file('../../src/generated/resources')) {
         into('resources')
