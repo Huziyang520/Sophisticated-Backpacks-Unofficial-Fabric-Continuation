@@ -34,6 +34,8 @@ public final class LootTableInjector {
 	}
 
 	private static final List<Injection> INJECTIONS = List.of(
+			new Injection(BuiltInLootTables.SPAWN_BONUS_CHEST, List.of(
+					new ItemEntry(ModItems.BACKPACK.get(), 100)), 0),
 			new Injection(BuiltInLootTables.SIMPLE_DUNGEON, List.of(
 					new ItemEntry(ModItems.BACKPACK.get(), 5),
 					new ItemEntry(ModItems.COPPER_BACKPACK.get(), 3),
