@@ -114,7 +114,8 @@ public class SmithingUpgradeTab extends UpgradeSettingsTab<SmithingUpgradeContai
 			GuiHelper.blit(guiGraphics, arrowX, arrowY, RED_CROSS);
 		}
 
-		InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, getX(), getTopY() + getHeight() - 60, getWidth(), 60, 25, 0.0625F, getX() + getWidth() / 2F, getTopY() + getHeight() - 10, armorStandPreview);
+		// 该方法的 4 个 int 是 x0/y0/x1/y1（不是 x/y/宽/高），按 26.3 预览区域的 corner 坐标给。
+		InventoryScreen.extractEntityInInventoryFollowsMouse(guiGraphics, getX(), getTopY() + 1 + 24 + 16, getX() + getWidth(), getY() + getHeight() - 10, 25, 0.0625F, mouseX, mouseY, armorStandPreview);
 	}
 
 	private int getArrowY(int inputSlotsY) {
