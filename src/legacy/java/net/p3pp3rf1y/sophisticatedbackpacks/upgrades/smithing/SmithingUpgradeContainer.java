@@ -186,9 +186,9 @@ public class SmithingUpgradeContainer extends UpgradeContainerBase<SmithingUpgra
 			if (player.level() instanceof ServerLevel) {
 				createResult();
 				if (player.containerMenu instanceof StorageContainerMenuBase<?> containerMenu) {
-					containerMenu.forceSyncSlot(getResultSlot());
+					containerMenu.forceSyncSlot(SmithingUpgradeContainer.this.getResultSlot());
 				}
-				net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks.LOGGER.info("[smithdbg] server slotsChanged result={}", getResultSlot().getItem());
+				net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks.LOGGER.info("[smithdbg] server slotsChanged result={}", SmithingUpgradeContainer.this.getResultSlot().getItem());
 			} else {
 				net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks.LOGGER.info("[smithdbg] client slotsChanged");
 			}
