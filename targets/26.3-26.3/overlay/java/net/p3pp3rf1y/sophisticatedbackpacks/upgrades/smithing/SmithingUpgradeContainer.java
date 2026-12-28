@@ -2,6 +2,7 @@ package net.p3pp3rf1y.sophisticatedbackpacks.upgrades.smithing;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.ICraftingContainer;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.SlotSuppliedHandler;
+import net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerBase;
 import net.p3pp3rf1y.sophisticatedcore.common.gui.UpgradeContainerType;
 import net.p3pp3rf1y.sophisticatedcore.upgrades.IUpgradeWrapper;
@@ -179,11 +181,16 @@ public class SmithingUpgradeContainer extends UpgradeContainerBase<SmithingUpgra
 
 		@Override
 		public void slotsChanged(Container pInventory) {
-			createResult();
-			if (player.level().isClientSide()) {
-				SmithingRecipeInput smithingRecipeInput = new SmithingRecipeInput(getTemplateSlot().getItem(), getBaseSlot().getItem(), getAdditionalSlot().getItem());
-				RecipeHelper.safeGetRecipeFor(RecipeType.SMITHING, smithingRecipeInput, player.level(), null)
-						.ifPresent(recipe -> resultSlots.setItem(0, recipe.value().assemble(smithingRecipeInput)));
+			// 26.3+ has no client recipe manager: querying the recipe client-side always comes back empty,
+			// and the empty branch of SmithingMenu.createResult clears the result slot instead.
+			if (player.level() instanceof ServerLevel) {
+				createResult();
+				if (player.containerMenu instanceof StorageContainerMenuBase<?> containerMenu) {
+					containerMenu.forceSyncSlot(getResultSlot());
+				}
+				net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks.LOGGER.info("[smithdbg] server slotsChanged result={}", getResultSlot().getItem());
+			} else {
+				net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks.LOGGER.info("[smithdbg] client slotsChanged");
 			}
 			onResultChanged.run();
 		}
