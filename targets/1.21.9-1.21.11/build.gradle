@@ -146,6 +146,7 @@ def patchShared = tasks.register('patchShared') {
                 'extractSlots('                                            : 'renderSlots(',
                 'extractImage'                                             : 'renderImage',
                 'extractEntityInInventoryFollowsMouse'                     : 'renderEntityInInventoryFollowsMouse',
+                'recipe.value().assemble(smithingRecipeInput)'             : 'recipe.value().assemble(smithingRecipeInput, player.level().registryAccess())',
                 'graphics.outline('                                        : 'graphics.renderOutline(',
                 'editBox.capturesInput()'                                  : 'editBox.canConsumeInput()',
                 'PayloadTypeRegistry.clientboundPlay()'                    : 'PayloadTypeRegistry.playS2C()',
