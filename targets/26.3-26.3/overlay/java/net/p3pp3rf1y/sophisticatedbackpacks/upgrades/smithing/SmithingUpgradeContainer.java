@@ -180,6 +180,11 @@ public class SmithingUpgradeContainer extends UpgradeContainerBase<SmithingUpgra
 		@Override
 		public void slotsChanged(Container pInventory) {
 			createResult();
+			if (player.level().isClientSide()) {
+				SmithingRecipeInput smithingRecipeInput = new SmithingRecipeInput(getTemplateSlot().getItem(), getBaseSlot().getItem(), getAdditionalSlot().getItem());
+				RecipeHelper.safeGetRecipeFor(RecipeType.SMITHING, smithingRecipeInput, player.level(), null)
+						.ifPresent(recipe -> resultSlots.setItem(0, recipe.value().assemble(smithingRecipeInput)));
+			}
 			onResultChanged.run();
 		}
 
