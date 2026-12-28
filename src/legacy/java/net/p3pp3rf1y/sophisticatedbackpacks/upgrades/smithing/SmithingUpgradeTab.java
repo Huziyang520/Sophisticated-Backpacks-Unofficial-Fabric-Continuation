@@ -34,6 +34,8 @@ public class SmithingUpgradeTab extends UpgradeSettingsTab<SmithingUpgradeContai
 		openTabDimension = new Dimension(103, 100);
 
 		armorStandPreview = new ArmorStand(minecraft.level, 0.0, 0.0, 0.0);
+		// 26.2 起 Entity.getId() 在 id==0 时抛异常；预览实体不入世界，给个固定的非 0 值当物品模型种子。
+		armorStandPreview.setId(1);
 		armorStandPreview.setNoBasePlate(true);
 		armorStandPreview.setShowArms(true);
 		armorStandPreview.yBodyRot = 210.0F;
