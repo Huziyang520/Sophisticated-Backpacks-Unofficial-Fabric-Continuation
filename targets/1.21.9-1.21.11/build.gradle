@@ -71,6 +71,7 @@ def overlaidJava = [
         'java/net/p3pp3rf1y/sophisticatedbackpacks/init/ModBlocks.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/init/ModCompat.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/init/ModItems.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/init/BackpackDispenseBehavior.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/mixin/client/LivingEntityRendererExtractMixin.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/network/InventoryInteractionPayload.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/everlasting/EverlastingBackpackItemEntity.java',

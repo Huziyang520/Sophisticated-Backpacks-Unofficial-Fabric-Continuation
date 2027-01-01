@@ -2,6 +2,9 @@ package net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper;
 
 import net.p3pp3rf1y.sophisticatedcore.platform.FluidStack;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
@@ -12,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -43,6 +47,7 @@ import net.p3pp3rf1y.sophisticatedcore.util.RandHelper;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 public class BackpackWrapper implements IBackpackWrapper {
@@ -446,7 +451,30 @@ public class BackpackWrapper implements IBackpackWrapper {
 		fillWithExtraItems(player);
 	}
 
+	@Override
+	public void fillWithLootAndExtraItems(Level level, BlockPos pos) {
+		if (level.isClientSide()) {
+			return;
+		}
+		fillWithLoot(level, pos);
+		fillWithExtraItems(stack -> insertOrDropAt(level, pos, stack));
+	}
+
 	private void fillWithExtraItems(Player player) {
+		fillWithExtraItems(stack -> {
+			if (stack.is(ModItems.BACKPACK_UPGRADE_TAG)) {
+				getInventoryHandler(); // creates the contents (and the real upgrade handler) before upgrades are restored
+				ItemStack remaining = InventoryHelper.insertIntoInventory(stack, getUpgradeHandler(), false);
+				if (!remaining.isEmpty()) {
+					InventoryHelper.insertOrDropItem(player, remaining, getInventoryHandler());
+				}
+			} else {
+				InventoryHelper.insertOrDropItem(player, stack, getInventoryHandler());
+			}
+		});
+	}
+
+	private void fillWithExtraItems(Consumer<ItemStack> insertOrDropItem) {
 		ItemStack backpack = getBackpackStack();
 		if (!backpack.has(DataComponents.CONTAINER)) {
 			return;
@@ -458,17 +486,39 @@ public class BackpackWrapper implements IBackpackWrapper {
 			if (stack.isEmpty()) {
 				continue;
 			}
-			if (stack.is(ModItems.BACKPACK_UPGRADE_TAG)) {
-				getInventoryHandler(); // creates the contents (and the real upgrade handler) before upgrades are restored
-				ItemStack remaining = InventoryHelper.insertIntoInventory(stack, getUpgradeHandler(), false);
-				if (!remaining.isEmpty()) {
-					InventoryHelper.insertOrDropItem(player, remaining, getInventoryHandler());
-				}
-			} else {
-				InventoryHelper.insertOrDropItem(player, stack, getInventoryHandler());
-			}
+			insertOrDropItem.accept(stack);
 		}
 		backpack.remove(DataComponents.CONTAINER);
+	}
+
+	private void insertOrDropAt(Level level, BlockPos pos, ItemStack stack) {
+		if (stack.is(ModItems.BACKPACK_UPGRADE_TAG)) {
+			getInventoryHandler(); // creates the contents (and the real upgrade handler) before upgrades are restored
+			ItemStack remaining = InventoryHelper.insertIntoInventory(stack, getUpgradeHandler(), false);
+			if (!remaining.isEmpty()) {
+				insertOrDrop(level, pos, remaining, getInventoryHandler());
+			}
+		} else {
+			insertOrDrop(level, pos, stack, getInventoryHandler());
+		}
+	}
+
+	@SafeVarargs
+	private static void insertOrDrop(Level level, BlockPos pos, ItemStack stack, Storage<ItemVariant>... inventories) {
+		ItemVariant resource = ItemVariant.of(stack);
+		long toInsert = stack.getCount();
+		for (Storage<ItemVariant> inventory : inventories) {
+			try (Transaction ctx = Transaction.openOuter()) {
+				toInsert -= inventory.insert(resource, toInsert, ctx);
+				ctx.commit();
+			}
+			if (toInsert == 0) {
+				return;
+			}
+		}
+		if (toInsert > 0) {
+			Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), resource.toStack((int) toInsert));
+		}
 	}
 
 	private void fillWithLoot(Level level, BlockPos pos) {

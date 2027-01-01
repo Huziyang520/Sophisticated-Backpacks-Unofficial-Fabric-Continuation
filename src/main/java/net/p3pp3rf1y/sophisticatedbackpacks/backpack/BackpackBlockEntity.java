@@ -41,6 +41,7 @@ public class BackpackBlockEntity extends BlockEntity implements IControllableSto
 	private boolean updateBlockRender = true;
 
 	private boolean chunkBeingUnloaded = false;
+	private boolean triedUnpackingLoot = false;
 
 	@Nullable
 	private SlottedStackStorage externalItemHandler;
@@ -173,6 +174,10 @@ public class BackpackBlockEntity extends BlockEntity implements IControllableSto
 			return null;
 		}
 		if (externalItemHandler == null) {
+			if (!triedUnpackingLoot && level != null && !level.isClientSide()) {
+				getBackpackWrapper().fillWithLootAndExtraItems(level, getBlockPos());
+				triedUnpackingLoot = true;
+			}
 			externalItemHandler = new CachedFailedInsertInventoryHandler(() -> getBackpackWrapper().getInventoryForInputOutput(), () -> level != null ? level.getGameTime() : 0);
 		}
 		return externalItemHandler;

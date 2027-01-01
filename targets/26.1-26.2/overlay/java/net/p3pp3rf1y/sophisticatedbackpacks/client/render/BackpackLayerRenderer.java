@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackItem;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
 import net.p3pp3rf1y.sophisticatedcore.api.IUpgradeRenderer;
@@ -74,7 +75,7 @@ public class BackpackLayerRenderer<S extends LivingEntityRenderState, M extends 
 			case FEET -> humanoid.feetEquipment;
 			default -> ItemStack.EMPTY;
 		};
-		return !worn.isEmpty();
+		return !worn.isEmpty() && !(worn.getItem() instanceof BackpackItem);
 	}
 
 	public static <M extends EntityModel<?>> void renderBackpack(M parentModel, LivingEntityRenderState state, PoseStack matrixStack,

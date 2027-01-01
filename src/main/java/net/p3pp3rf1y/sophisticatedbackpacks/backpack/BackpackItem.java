@@ -82,7 +82,8 @@ public class BackpackItem extends ItemBase implements IStashStorageItem {
 
 	public BackpackItem(IntSupplier numberOfSlots, IntSupplier numberOfUpgradeSlots, Supplier<BackpackBlock> blockSupplier, UnaryOperator<Properties> updateProperties) {
 		super(updateProperties.apply(RegistryRegistrationContext.itemProperties().stacksTo(1)
-				.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST).setSwappable(true).build())));
+				.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.CHEST).setSwappable(true).build())
+				.dispensed(ModItems.BACKPACK_DISPENSE_BEHAVIOR_ID)));
 		this.numberOfSlots = numberOfSlots;
 		this.numberOfUpgradeSlots = numberOfUpgradeSlots;
 		this.blockSupplier = blockSupplier;

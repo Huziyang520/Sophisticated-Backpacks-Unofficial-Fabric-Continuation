@@ -56,6 +56,7 @@ def overlaidJava = [
         'java/net/p3pp3rf1y/sophisticatedbackpacks/data/CopyBackpackDataFunction.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/data/SBLootEnabledCondition.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/init/ModItems.java',
+        'java/net/p3pp3rf1y/sophisticatedbackpacks/init/BackpackDispenseBehavior.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/anvil/AnvilUpgradeTab.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/refill/RefillUpgradeTab.java',
         'java/net/p3pp3rf1y/sophisticatedbackpacks/upgrades/smithing/SmithingUpgradeContainer.java',

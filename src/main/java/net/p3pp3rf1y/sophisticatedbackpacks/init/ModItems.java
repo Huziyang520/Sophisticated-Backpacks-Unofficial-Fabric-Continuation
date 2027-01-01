@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -130,6 +131,7 @@ public class ModItems {
 	public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, SophisticatedBackpacks.MOD_ID);
 	public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends LootItemFunction>> LOOT_FUNCTION_TYPES = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, SophisticatedBackpacks.MOD_ID);
 	public static final DeferredRegister<com.mojang.serialization.MapCodec<? extends LootItemCondition>> LOOT_CONDITION_TYPES = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, SophisticatedBackpacks.MOD_ID);
+	public static final DeferredRegister<MapCodec<? extends DispenseBehavior>> DISPENSE_BEHAVIOR_TYPES = DeferredRegister.create(Registries.DISPENSE_BEHAVIOR_TYPE, SophisticatedBackpacks.MOD_ID);
 	private static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(BuiltInRegistries.MENU, SophisticatedBackpacks.MOD_ID);
 	private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, SophisticatedBackpacks.MOD_ID);
 
@@ -289,6 +291,9 @@ public class ModItems {
 	public static final Supplier<com.mojang.serialization.MapCodec<? extends LootItemFunction>> COPY_BACKPACK_DATA = LOOT_FUNCTION_TYPES.register("copy_backpack_data", () -> CopyBackpackDataFunction.CODEC);
 	public static final Supplier<com.mojang.serialization.MapCodec<? extends LootItemCondition>> LOOT_ENABLED_CONDITION = LOOT_CONDITION_TYPES.register("loot_enabled", () -> SBLootEnabledCondition.CODEC);
 
+	public static final DeferredHolder<MapCodec<? extends DispenseBehavior>, MapCodec<BackpackDispenseBehavior>> BACKPACK_DISPENSE_BEHAVIOR = DISPENSE_BEHAVIOR_TYPES.register("place_backpack", () -> BackpackDispenseBehavior.MAP_CODEC);
+	public static final ResourceKey<List<DispenseBehavior>> BACKPACK_DISPENSE_BEHAVIOR_ID = ResourceKey.create(Registries.DISPENSE_BEHAVIOR, Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "backpack"));
+
 	public static void registerHandlers() {
 		ITEMS.register();
 		ModDataComponents.register();
@@ -303,6 +308,7 @@ public class ModItems {
 		RecipeSynchronization.synchronizeRecipeSerializer(BASIC_BACKPACK_RECIPE_SERIALIZER.get());
 		LOOT_FUNCTION_TYPES.register();
 		LOOT_CONDITION_TYPES.register();
+		DISPENSE_BEHAVIOR_TYPES.register();
 
 		registerContainers();
 		registerCapabilities();
@@ -386,6 +392,7 @@ public class ModItems {
 	}
 
 	public static void registerDispenseBehavior() {
+		// Dispense behaviors are data driven on this version; backpack items carry the behavior component.
 	}
 
 	public static void registerCauldronInteractions() {

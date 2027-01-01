@@ -1,6 +1,5 @@
 package net.p3pp3rf1y.sophisticatedbackpacks.client.render;
 
-import net.p3pp3rf1y.sophisticatedbackpacks.compat.EntityCompat;
 
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -21,10 +20,8 @@ import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.phys.Vec3;
 import net.p3pp3rf1y.sophisticatedbackpacks.SophisticatedBackpacks;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 import net.p3pp3rf1y.sophisticatedcore.client.render.ColoredModelRenderer;
@@ -40,13 +37,6 @@ import java.util.*;
 import net.p3pp3rf1y.sophisticatedcore.client.gui.utils.FluidSprites;
 
 public class BackpackModel extends EntityModel<LivingEntityRenderState> implements IBackpackModel {
-	private static final Map<EntityType<?>, Vec3> entityTranslations;
-
-	static {
-		entityTranslations = new HashMap<>();
-		entityTranslations.put(EntityCompat.entity("ENDERMAN"), new Vec3(0, -0.8, 0));
-	}
-
 	private static final Identifier BACKPACK_ENTITY_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/backpack.png");
 	private static final Identifier TANK_GLASS_TEXTURE = Identifier.fromNamespaceAndPath(SophisticatedBackpacks.MOD_ID, "textures/entity/tank_glass.png");
 	private static final RenderType BACKPACK_RENDER_TYPE = RenderTypes.entityCutout(BACKPACK_ENTITY_TEXTURE);
@@ -486,11 +476,6 @@ public class BackpackModel extends EntityModel<LivingEntityRenderState> implemen
 
 		if (livingEntity.isBaby) {
 			poseStack.scale(CHILD_SCALE, CHILD_SCALE, CHILD_SCALE);
-		}
-
-		if (entityTranslations.containsKey(livingEntity.entityType)) {
-			Vec3 translVector = entityTranslations.get(livingEntity.entityType);
-			poseStack.translate(translVector.x(), translVector.y(), translVector.z());
 		}
 	}
 
